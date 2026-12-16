@@ -10,36 +10,49 @@ import sys
 
 import pywims
 from pywims import _finite_decimal, _float_text, _plain_decimal, _ratio, _template_value, tex
+from pywims_formulas import FormulaError, clean_text, is_marked, mark
 
-_environment = None
+_environments = {}
 
 
-def jinja():
-    """Environnement Jinja des modèles (SPECIFICATION.md, § 2.10), créé une fois.
+class Written(str):
+    """Écriture d’un nombre par les filtres frac et dec, qui garde ce nombre pour le nettoyage."""
+
+    def __new__(cls, value, **options):
+        written = super().__new__(cls, tex(value, **options))
+        written.value = value
+        return written
+
+
+def write_marked(value):
+    """Écriture de {{ valeur }} dans une question qui a des formules marquées « $& »."""
+    return mark(value.value, str(value)) if isinstance(value, Written) else mark(value, tex(value))
+
+
+def jinja(marked=False):
+    """Environnement Jinja des modèles (SPECIFICATION.md, § 2.10), créé une fois ; un second, marked, pour
+    les questions qui ont une formule « $& » : il repère les valeurs insérées (pywims_formulas.py).
 
     StrictUndefined : une variable absente est une erreur, au lieu d’un texte vide qu’on ne voit qu’en
     relisant l’énoncé. Pas d’échappement : l’énoncé est le HTML de l’auteur, et une macro peut produire
     du HTML ; le texte de l’élève n’entre jamais dans un modèle. finalize écrit chaque {{ valeur }}
     par tex, et les filtres frac et dec en sont les options.
     """
-    global _environment
-    if _environment is None:
+    if marked not in _environments:
         import jinja2
         environment = jinja2.Environment(undefined=jinja2.StrictUndefined, autoescape=False,
-                                         keep_trailing_newline=True, finalize=tex)
-        environment.filters["frac"] = lambda value: tex(value, frac=True)
-        environment.filters["dec"] = lambda value, digits=None: tex(value, dec=True, digits=digits)
-        environment.filters["coef"] = coef
-        environment.filters["term"] = term
+                                         keep_trailing_newline=True, finalize=write_marked if marked else tex)
+        environment.filters["frac"] = lambda value: Written(value, frac=True)
+        environment.filters["dec"] = lambda value, digits=None: Written(value, dec=True, digits=digits)
         environment.filters["signed"] = signed
         environment.filters["paren"] = paren
-        _environment = environment
-    return _environment
+        _environments[marked] = environment
+    return _environments[marked]
 
 
 # Filtres d’écriture (SPECIFICATION.md, § 2.10) : ils écrivent un nombre déjà calculé, avec son
-# signe ou sans coefficient 1, là où chaque question réécrivait sa fonction (signed, linear,
-# written…). Fractions en \frac : ces nombres sont des coefficients, dans une formule.
+# signe ou entre parenthèses, là où chaque question réécrivait sa fonction. Les coefficients et les
+# signes d’une formule entière relèvent du nettoyage (pywims_formulas.py). Fractions en \frac, dans une formule.
 def real_number(value, name):
     """Nombre réel écrit par un filtre, ou TypeError : un filtre ne calcule rien."""
     if isinstance(value, bool) or isinstance(value, str):
@@ -62,28 +75,6 @@ def paren(value):
     return "(" + tex(value, frac=True) + ")" if negative else tex(value, frac=True)
 
 
-def coef(value):
-    """Coefficient en tête d’un terme : 1 ne s’écrit pas, -1 s’écrit « - »."""
-    real_number(value, "coef")
-    if value == 1:
-        return ""
-    if value == -1:
-        return "-"
-    return tex(value, frac=True)
-
-
-def term(value, variable=""):
-    """Terme suivant d’une somme, avec son signe : +3x, -x ; rien pour un coefficient nul."""
-    negative, zero = real_number(value, "term")
-    if zero:
-        return ""
-    sign = "-" if negative else "+"
-    size = -value if negative else value
-    if variable and size == 1:
-        return sign + variable
-    return sign + tex(size, frac=True) + variable
-
-
 def template_line(error):
     """Ligne du modèle où une erreur de rendu s’est produite, ou None (pile d’appels réécrite par Jinja)."""
     line = getattr(error, "lineno", None)
@@ -101,7 +92,7 @@ def template_line(error):
 JINJA_CODE = re.compile(r"\{\{[\s\S]*?\}\}|\{%[\s\S]*?%\}")
 
 
-def render(namespace, source, field, functions=None, shared=None):
+def render(namespace, source, field, functions=None, shared=None, marked=False):
     """Rend un modèle avec l’espace de noms du tirage ; renvoie (texte, noms lus, définitions), ou lève
     ValueError.
 
@@ -110,6 +101,8 @@ def render(namespace, source, field, functions=None, shared=None):
     functions : les widgets, que le modèle appelle (§ 2.11) ; ils ne comptent pas parmi les noms lus.
     shared : définitions {% set %} de l’énoncé, visibles dans l’explication (§ 2.10) ; les définitions
     renvoyées sont celles de premier niveau de ce modèle.
+    marked : la question a une formule marquée « $& » ; un {% set %} garde les repères de ses valeurs,
+    que la formule où il est inséré nettoie.
     """
     import jinja2
     import jinja2.meta
@@ -120,7 +113,7 @@ def render(namespace, source, field, functions=None, shared=None):
         raise ValueError(r"« " + field + r" » : trois accolades de suite (par exemple \frac{{{n}}}{2}) : Jinja y lit "
                          r"« {{ » suivi de « {n} » ; écrivez \frac{ {{n}} }{2}, avec des espaces.")
     source = JINJA_CODE.sub(lambda code: unicodedata.normalize("NFKC", code.group()), source)
-    environment = jinja()
+    environment = jinja(marked)
     try:
         names = jinja2.meta.find_undeclared_variables(environment.parse(source))
         template = environment.from_string(source)
@@ -148,12 +141,12 @@ def render(namespace, source, field, functions=None, shared=None):
             module = template.make_module(values)
         except Exception:
             environment.handle_exception()
-        text = str(module)
+        text = clean_text(str(module)) if marked else str(module)
         definitions = {key: value for key, value in vars(module).items() if not key.startswith("_")}
     except Exception as error:
         line = template_line(error)
         where = "« {} »{}".format(field, ", ligne {}".format(line) if line else "")
-        if isinstance(error, FieldError):
+        if isinstance(error, (FieldError, FormulaError)):
             raise ValueError("{} : {}".format(where, error)) from None
         undefined = re.fullmatch(r"'([^']+)' is undefined", str(error))
         if undefined:
@@ -203,7 +196,8 @@ def collect_draw(namespace, spec):
     warnings += ["La variable « {} » de « question_setup » masque le widget « {} » dans l’énoncé : "
                  "renommez-la.".format(name, name)
                  for name in sorted(spec["widgets"]) if name in visible]
-    state = DrawState(namespace, spec["has_check"], spec["widgets"])
+    marked = is_marked(spec["statement"]) or is_marked(spec.get("explanation"))
+    state = DrawState(namespace, spec["has_check"], spec["widgets"], marked)
     rendered = {}
     read = set()
     # Définitions {% set %} de l’énoncé, visibles dans l’explication (§ 2.10).
@@ -215,7 +209,8 @@ def collect_draw(namespace, spec):
                      for name, declaration in spec["widgets"].items()}
         try:
             rendered[key], names, definitions = render(
-                visible, spec[key], field, functions=functions, shared=shared if key == "explanation" else None)
+                visible, spec[key], field, functions=functions, shared=shared if key == "explanation" else None,
+                marked=marked)
             read |= names
             if key == "statement":
                 shared = definitions
@@ -250,9 +245,10 @@ class FieldError(Exception):
 class DrawState:
     """Tirage en cours de rendu : les champs que notent les widgets, et les éléments employés."""
 
-    def __init__(self, namespace, has_check, widgets):
+    def __init__(self, namespace, has_check, widgets, marked=False):
         self.namespace = namespace
         self.has_check = has_check
+        self.marked = marked
         # Noms qu’un champ ne peut pas porter : la saisie arrive dans la variable de ce nom, qui
         # écraserait une variable du contrat de question, un outil de pywims ou un élément (les
         # mots-clés de Python sont refusés à part).
@@ -397,7 +393,7 @@ def field_function(widget, declaration, module, state, in_statement):
             values[key] = converted
         try:
             if block:
-                values.update(module.read_block(caller(), values))
+                values.update(module.read_block(clean_text(caller()) if state.marked else caller(), values))
             for key, expected in schema.items():
                 if expected.get("required") and key not in values:
                     raise TypeError("il faut indiquer {0}, par exemple {0}=variable.".format(key))

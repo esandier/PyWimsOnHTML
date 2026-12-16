@@ -35,6 +35,7 @@
       <li><a href="#without-ai">Sans IA : le format <code>.pwq</code></a></li>
       <li><a href="#structure">Structure d’un fichier</a></li>
       <li><a href="#fields">Les champs de réponse</a></li>
+      <li><a href="#pywims">Les fonctions du module <code>pywims</code></a></li>
       <li><a href="#publish">Exporter et publier</a></li>
       <li><a href="#good-to-know">Bon à savoir</a></li>
     </ol>
@@ -133,11 +134,15 @@
         <code>x^{ {{n}} }</code>.</li>
       <li>Le texte qui change d’un tirage à l’autre s’écrit dans l’énoncé, avec
         <code>{% if cas == 'a' %}…{% else %}…{% endif %}</code> ou <code>{% for … %}…{% endfor %}</code>.</li>
-      <li>Quatre filtres écrivent le signe et le coefficient d’un nombre tiré :
-        <code>$f(x) = {{ a|coef }}x^2 {{ b|term('x') }} {{ c|term }}$</code> donne $x^2-3x+2$ pour
-        1, −3, 2 (un coefficient 1 ne s’écrit pas, un terme nul disparaît) ;
-        <code>{{ b|signed }}</code> écrit <code>+3</code> ou <code>-3</code>, <code>{{ n|paren }}</code>
-        met un négatif entre parenthèses, <code>(-3)</code>.</li>
+      <li><strong>Une formule qui commence par <code>$&amp; </code> est nettoyée</strong> (un <code>&amp;</code>, puis une
+        espace ; <code>$$&amp; </code> pour une formule centrée) :
+        <code>$&amp; f(x) = {{ a }}x^2 + {{ b }}x + {{ c }}$</code> affiche x² − 3x pour 1, −3, 0. Un terme nul
+        disparaît, un coefficient 1 ne s’écrit pas, <code>+ -3</code> devient <code>- 3</code>. Seules les
+        valeurs <code>{{ … }}</code> sont corrigées : un 0 ou un 1 que vous avez écrit reste, comme ceux d’un
+        calcul avec <code>\times</code> ou <code>\cdot</code>.</li>
+      <li>Deux filtres écrivent un nombre seul : <code>{{ n|paren }}</code> met un négatif entre parenthèses,
+        <code>(-3)</code>, et <code>{{ b|signed }}</code> écrit toujours le signe, <code>+3</code> ou
+        <code>-3</code>.</li>
       <li>Deux éléments écrivent ce qui a une structure : <code>{{ variation_table(xs, values, up) }}</code>,
         un tableau de variations (abscisses, valeurs, sens de chaque intervalle ; <code>signs=…</code>
         ajoute la ligne de f′), et <code>${{ interval(a, b, True, False) }}$</code>, un intervalle
@@ -167,7 +172,7 @@
       là où il juge autrement, et peut définir la variable <code>feedback</code>, un retour qui explique
       l’erreur sans donner la réponse. Il est nécessaire pour une formule (<code>input_math</code>), ou
       lorsque plusieurs réponses sont justes, par exemple.</p>
-    <p>Une réponse saisie dans un champ <code>input_math</code> est transformée en expression Sympy pour être vérifiée en utilisant la fonction <code>math_expression(réponse)</code>, où <code>réponse</code> est le nom du champ de réponse. La fonction <code>math_expression</code> ne simplifie ni n'évalue l'expression, mais elle peut changer l'ordre des termes d'une somme ou d'un produit.</p>
+    <p>Une réponse saisie dans un champ <code>input_math</code> est transformée en expression Sympy pour être vérifiée en utilisant la fonction <code>math_expression(réponse)</code>, où <code>réponse</code> est le nom du champ de réponse. La fonction <code>math_expression</code> ne simplifie ni n'évalue l'expression, mais elle peut changer l'ordre des termes d'une somme ou d'un produit (voir <a href="#pywims">le module <code>pywims</code></a>).</p>
 
     <h2 id="fields">4. Les champs de réponse</h2>
     <p>Un champ s’écrit dans <code>question_statement</code>, à l’endroit où il doit apparaître :</p>
@@ -309,7 +314,7 @@
       <p>Le bloc évite de fabriquer les formules des choix en Python, ce qui rend le code illisible.
         Les choix peuvent aussi venir d’une liste : <code>{{ input_radio('answer', choices=choices, solution=correct) }}</code>,
         avec une liste <code>choices</code> de <code>question_setup</code> et le numéro <code>correct</code> du bon
-        choix (l’outil <code>mcq</code> de <code>pywims</code> tire une telle liste).</p>
+        choix (la fonction <a href="#pywims"><code>mcq</code></a> tire une telle liste).</p>
     </details>
 
     <details class="field-item">
@@ -370,7 +375,113 @@ La fonction est {{ input_select('sense', choices=senses, solution=correct, inlin
         matrice entière. Par exemple : <code>Matrix([[given(1), a], [0, given(b)]])</code>.</p>
     </details>
 
-    <h2 id="publish">5. Exporter et publier</h2>
+    <h2 id="pywims">5. Les fonctions du module <code>pywims</code></h2>
+    <p>Elles s’importent dans <code>question_setup</code> ou dans <code>question_check</code>, comme celles de
+      tout module Python :</p>
+<pre><code>from pywims import math_expression, mcq, tex, ANY, given, interval, variation_table</code></pre>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Nom</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><code>math_expression(saisie)</code></td><td>lit une formule écrite par l’élève</td></tr>
+          <tr><td><code>tex(valeur)</code></td><td>écrit un nombre ou une expression en LaTeX</td></tr>
+          <tr><td><code>mcq(correct, wrong)</code></td><td>tire au hasard les choix d’un QCM</td></tr>
+          <tr><td><code>interval(a, b)</code>, <code>variation_table(xs, values, up)</code></td><td>écrivent un intervalle, un tableau de variations</td></tr>
+          <tr><td><code>ANY</code>, <code>given(v)</code></td><td>dans une solution, valeur quelconque et case donnée d’une matrice : voir la fin de la <a href="#fields">partie 4</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <details class="field-item">
+      <summary><code>math_expression</code> : lire la formule d’un élève</summary>
+<pre><code>expression = math_expression(derivative)
+ok_answer['derivative'] = expression is not None and simplify(expression - f_prime) == 0</code></pre>
+      <p>Reçoit le texte saisi et renvoie une expression SymPy, ou <code>None</code> si l’écriture n’est pas
+        valide (<code>2x+</code>). L’écriture usuelle est admise : <code>2x</code>, <code>x^2</code>,
+        <code>sin x</code>, <code>ln(x)</code>, <code>e^x</code>, <code>sqrt(2)</code>, <code>pi</code>. Les
+        fonctions reconnues sont <code>sin</code>, <code>cos</code>, <code>tan</code>, <code>exp</code>,
+        <code>ln</code>, <code>log</code> (logarithme népérien aussi) et <code>sqrt</code>.</p>
+      <p>Rien n’est calculé : <code>6/8</code> reste <code>6/8</code>. On peut donc comparer de deux façons.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Comparaison</th><th>Ce qui est accepté</th></tr></thead>
+        <tbody>
+          <tr><td><code>simplify(math_expression(answer) - solution) == 0</code></td><td>la même valeur, sous n’importe quelle forme : <code>2x+2</code> pour <code>2(x+1)</code></td></tr>
+          <tr><td><code>math_expression(answer) == math_expression('2(x+1)')</code></td><td>la même écriture, à l’ordre des termes et des facteurs près : <code>2x+2</code> est refusé</td></tr>
+        </tbody>
+      </table></div>
+      <p>Dans la seconde, la forme attendue passe aussi par <code>math_expression</code>, car SymPy développe
+        de lui-même <code>2*(x+1)</code> écrit en Python.</p>
+    </details>
+
+    <details class="field-item">
+      <summary><code>tex</code> : écrire un nombre ou une expression en LaTeX</summary>
+<pre><code>feedback = rf"Vous avez oublié le facteur ${tex(a, frac=True)}$."</code></pre>
+      <p>C’est l’écriture de <code>{{ valeur }}</code> dans l’énoncé, où <code>tex</code> est donc inutile. Elle sert
+        en Python, par exemple pour citer une valeur dans un <code>feedback</code>. Le résultat est un texte sans
+        les <code>$</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>En Python</th><th>Dans l’énoncé</th><th>Résultat</th></tr></thead>
+        <tbody>
+          <tr><td><code>tex(Rational(3, 4))</code></td><td><code>{{ v }}</code></td><td><code>3/4</code></td></tr>
+          <tr><td><code>tex(Rational(3, 4), frac=True)</code></td><td><code>{{ v|frac }}</code></td><td><code>\frac{3}{4}</code></td></tr>
+          <tr><td><code>tex(Rational(9, 10), dec=True)</code></td><td><code>{{ v|dec }}</code></td><td><code>0{,}9</code> ; une fraction sans écriture décimale finie, comme 1/3, reste une fraction</td></tr>
+          <tr><td><code>tex(sqrt(2), digits=2)</code></td><td><code>{{ v|dec(2) }}</code></td><td><code>1{,}41</code>, arrondi à deux décimales</td></tr>
+          <tr><td><code>tex(x**2 + x/2)</code></td><td><code>{{ v }}</code></td><td><code>x^{2} + x / 2</code></td></tr>
+        </tbody>
+      </table></div>
+    </details>
+
+    <details class="field-item">
+      <summary><code>mcq</code> : tirer les choix d’un QCM</summary>
+<pre><code>choices, correct = mcq(correct=a * b, wrong=[a + b, a * b + 1, a * (b - 1), (a + 1) * b], count=4)</code></pre>
+      <p>Renvoie la liste des choix, mélangée, et le numéro du bon choix (à partir de 0), à donner au champ :
+        <code>{{ input_radio('answer', choices=choices, solution=correct) }}</code>. Le bloc des choix avec
+        <code>count</code>, dans l’énoncé, fait le même tirage sans passer par Python.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Paramètre</th><th>Statut</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><code>correct</code></td><td>obligatoire</td><td>la bonne réponse ; ou une liste de bonnes réponses, pour <code>input_checkbox</code> : <code>mcq</code> renvoie alors la liste de leurs numéros</td></tr>
+          <tr><td><code>wrong</code></td><td>obligatoire</td><td>liste de mauvaises réponses, où le tirage se fait. Les doublons et celles qui sont égales à une bonne réponse sont écartés : prévoyez-en plus que nécessaire, car s’il en manque, la compilation s’arrête.</td></tr>
+          <tr><td><code>count</code></td><td>facultatif</td><td>nombre total de choix (4 par défaut)</td></tr>
+          <tr><td><code>correct_count</code></td><td>facultatif</td><td>avec une liste de bonnes réponses, combien en tirer (toutes par défaut)</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+
+    <details class="field-item">
+      <summary><code>interval</code> : écrire un intervalle</summary>
+<pre><code>${{ interval(a, b, True, False) }}$</code></pre>
+      <p>Donne <code>[a ; b[</code>, en LaTeX, sans les <code>$</code>. Dans l’énoncé et l’explication,
+        <code>interval</code> s’emploie sans import ; en Python, il s’importe, par exemple pour citer un
+        intervalle dans un <code>feedback</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Paramètre</th><th>Statut</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><code>left</code>, <code>right</code></td><td>obligatoires</td><td>les bornes ; l’infini s’écrit <code>oo</code> (SymPy) ou <code>float('inf')</code></td></tr>
+          <tr><td><code>left_closed</code>, <code>right_closed</code></td><td>facultatifs</td><td><code>True</code> (par défaut) : borne comprise ; <code>False</code> : borne exclue. Une borne infinie est toujours exclue.</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+
+    <details class="field-item">
+      <summary><code>variation_table</code> : écrire un tableau de variations</summary>
+<pre><code>{{ variation_table([-oo, 1, oo], [oo, -2, oo], [False, True], signs=['-', '+']) }}</code></pre>
+      <p>S’écrit dans l’énoncé ou l’explication, sans import et hors des <code>$</code> : le résultat est un
+        tableau HTML. Dans l’exemple, <code>oo</code> vient de SymPy, importé dans <code>question_setup</code>.</p>
+      <div class="table-wrap"><table>
+        <thead><tr><th>Paramètre</th><th>Statut</th><th>Rôle</th></tr></thead>
+        <tbody>
+          <tr><td><code>xs</code></td><td>obligatoire</td><td>abscisses des bornes et des points remarquables</td></tr>
+          <tr><td><code>values</code></td><td>obligatoire</td><td>valeur de la fonction en chaque abscisse ; <code>None</code> laisse la case vide</td></tr>
+          <tr><td><code>up</code></td><td>obligatoire</td><td>sens sur chaque intervalle : <code>True</code> si la fonction est croissante, <code>False</code> sinon</td></tr>
+          <tr><td><code>signs</code></td><td>facultatif</td><td>signe de la dérivée sur chaque intervalle, <code>'+'</code> ou <code>'-'</code> : ajoute la ligne de f′, avec 0 aux abscisses intérieures</td></tr>
+          <tr><td><code>forbidden</code></td><td>facultatif</td><td>abscisses où la fonction n’est pas définie, marquées d’une double barre : <code>forbidden=[0]</code></td></tr>
+          <tr><td><code>function</code>, <code>variable</code></td><td>facultatifs</td><td>noms affichés, <code>'f'</code> et <code>'x'</code> par défaut</td></tr>
+        </tbody>
+      </table></div>
+    </details>
+
+    <h2 id="publish">6. Exporter et publier</h2>
     <ol>
       <li>Ouvrez l’<a href="../compiler/">atelier</a> et choisissez votre dossier de questions (ses
         sous-dossiers sont lus aussi). Le dossier n'est mémorisé que sur Chrome et Edge, sur Firefox ou Safari, il doit être sélectionné à chaque visite.</li>
@@ -392,7 +503,7 @@ La fonction est {{ input_select('sense', choices=senses, solution=correct, inlin
       de votre établissement, placez un fichier <code>brand.css</code> à la racine de votre dossier
       de questions ; <a href="../css/brands/upec.css">celui de l’UPEC</a> sert d’exemple.</p>
 
-    <h2 id="good-to-know">6. Bon à savoir</h2>
+    <h2 id="good-to-know">7. Bon à savoir</h2>
     <ul>
       <li><strong>Pour l’entraînement, pas pour l’évaluation.</strong> L'élève/étudiant est toujours libre d'afficher la solution.</li>
       <li>Il est possible de préciser un barème pour les QCM. Dans ce cas l'élève voit une note indicative calculée à partir des barèmes de chaque question, qui peut être utile pour son entraînement, mais qui n'est pas transmise à Moodle ou à l’enseignant.</li>

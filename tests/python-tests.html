@@ -986,17 +986,60 @@ json.dumps({
         const fields = {
           question_title: "Filtres",
           question_layout: "STD",
-          question_setup: "from sympy import Rational\na, b, c, d, e = 1, -3, 0, -2, Rational(1, 2)",
-          question_statement: "{% set f %}{{ a|coef }}x^2 {{ b|term('x') }} {{ c|term('x') }} {{ d|term }}{% endset %}" +
-            "$f(x) = {{ f }}$ {{ input_value('v', solution=a) }}",
-          question_solution_explanation: "${{ f }}$ ; ${{ d|paren }}$ ; ${{ b|signed }}$ ; ${{ e|term('x') }}$ ; ${{ (-1)|coef }}x$"
+          question_setup: "a, b, c, d = 1, -3, 0, -2",
+          question_statement: "{% set f %}{{ a }}x^2 + {{ b }}x + {{ c }}x + {{ d }}{% endset %}" +
+            "$& f(x) = {{ f }}$ {{ input_value('v', solution=a) }}",
+          question_solution_explanation: "$& {{ f }}$ ; ${{ d|paren }}$ ; ${{ b|signed }}$ ; ${{ a }}x + {{ d }}$"
         };
         const [draw] = await PyWimsCompiler.computeDraws(fields, { count: 1 });
         const squeeze = text => text.replace(/\s+/g, " ");
-        if (!squeeze(draw.statement).includes("$f(x) = x^2 -3x -2$") ||
-            squeeze(draw.explanation) !== "$x^2 -3x -2$ ; $(-2)$ ; $-3$ ; $+\\frac{1}{2}x$ ; $-x$") {
+        if (!squeeze(draw.statement).includes("$f(x) = x^2 - 3x - 2$") ||
+            squeeze(draw.explanation) !== "$x^2 - 3x - 2$ ; $(-2)$ ; $-3$ ; $1x + -2$") {
           throw new Error(`Rendu inattendu : ${JSON.stringify([draw.statement, draw.explanation])}`);
         }
+      });
+
+      // Un cas par ligne de formula-cases.json : [modèle, valeurs, formule attendue] (SPECIFICATION.md, § 2.10).
+      await test("les formules marquées « $& » sont nettoyées, et les autres laissées telles quelles", async () => {
+        const cases = await (await fetch("formula-cases.json", { cache: "no-store" })).json();
+        const separator = "<hr>";
+        const fields = {
+          question_title: "Nettoyage",
+          question_layout: "STD",
+          question_setup: "from sympy import Rational, Symbol, sqrt\ny = Symbol('y')\none = 1",
+          question_statement: cases.map(([template, values]) => Object.entries(values)
+            .map(([name, value]) => `{% set ${name} = ${value} %}`).join("") + template).join(separator) +
+            separator + "{{ input_value('v', solution=one) }}"
+        };
+        const [draw] = await PyWimsCompiler.computeDraws(fields, { count: 1 });
+        // Le compilateur échappe ensuite le « < » des formules (§ 2.1).
+        const plain = text => text.replaceAll("&lt;", "<");
+        const lines = draw.statement.split(separator);
+        const wrong = cases.filter(([, , expected], index) => plain(lines[index]) !== plain(expected))
+          .map(([template, values, expected]) =>
+            ({ template, values, expected, got: lines[cases.findIndex(item => item[0] === template && item[2] === expected)] }));
+        if (wrong.length) throw new Error(`${wrong.length} formule(s) : ${JSON.stringify(wrong.slice(0, 3))}`);
+      });
+
+      await test("le nettoyage vaut dans un bloc des choix, et une formule « $& » non fermée est une erreur", async () => {
+        const fields = {
+          question_title: "Nettoyage des choix",
+          question_layout: "STD",
+          question_setup: "a, b = -1, 0",
+          question_statement: "{% call input_radio('answer', shuffle=false) %}\n[x] $& {{ a }}x + {{ b }}$\n" +
+            "[ ] $& {{ b }}x - {{ a }}$\n{% endcall %}"
+        };
+        const [draw] = await PyWimsCompiler.computeDraws(fields, { count: 1 });
+        if (JSON.stringify(draw.choices.answer) !== JSON.stringify(["$-x$", "$1$"])) {
+          throw new Error(`Choix inattendus : ${JSON.stringify(draw.choices.answer)}`);
+        }
+        let message = "";
+        try {
+          await PyWimsCompiler.computeDraws({ ...fields, question_solution_explanation: "Donc $& {{ a }}x." }, { count: 1 });
+        } catch (error) {
+          message = error.message;
+        }
+        if (!message.includes("n’est pas fermée")) throw new Error(`Erreur attendue, message : « ${message} »`);
       });
 
       await test("les éléments variation_table et interval écrivent le tableau et l’intervalle", async () => {

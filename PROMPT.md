@@ -205,18 +205,24 @@ dit pourquoi.
     rationnel sans décimal fini reste une fraction), et `{{ v|dec(2) }}`
     l’arrondit à deux décimales, au plus proche. N’emploie `dec` que dans une
     formule `$…$`. N’arrondis pas toi-même avec `round` (il arrondit 2,675 à 2,67).
-- Quatre filtres écrivent le signe et le coefficient d’un nombre tiré, sans
-  rien calculer (fractions en `\frac`) :
-  - `{{ a|coef }}` : coefficient en tête d’un terme ; 1 ne s’écrit pas, −1
-    s’écrit `-` ;
-  - `{{ b|term('x') }}` : terme suivant avec son signe, `+3x`, `-x`, et rien
-    si `b` est nul ; `{{ c|term }}` pour une constante, `+3`, `-1` ;
-  - `{{ b|signed }}` : nombre avec son signe, `+3`, `-3` ;
+- **Formule marquée `$& … $` (ou `$$& … $$`)** : écris la formule avec ses `+`
+  et ses coefficients, et le compilateur corrige ce que les valeurs tirées y
+  abîment. `$& f(x) = {{ a }}x^2 + {{ b }}x + {{ c }}$` donne $x^2-3x$ pour
+  `a, b, c = 1, -3, 0` : un terme nul disparaît (`0` s’il ne reste rien), un
+  coefficient 1 ne s’écrit pas, `+ -3` devient `- 3` et `- -3` devient `+ 3`.
+  - Emploie-la pour toute formule où un coefficient ou un terme tiré peut être
+    négatif, nul ou égal à ±1, aussi dans un bloc des choix : `$& |x - {{ a }}|$`,
+    `$& {{ a }}e_1 + {{ b }}e_2$`. Ne traite pas ces cas avec des `{% if %}`.
+  - Le `&` est suivi d’une espace ; il n’y en a pas avant le `$` de fermeture.
+  - Seules les valeurs `{{ … }}` sont corrigées. Un calcul avec `\times`,
+    `\cdot` ou `/` garde ses 0 et ses 1.
+  - Un coefficient fractionnaire s’écrit avec `frac` : `{{ a|frac }}x`.
+  - Elle n’agit pas dans un texte construit en Python, comme `feedback`.
+- Deux filtres écrivent un nombre seul, sans rien calculer (fractions en
+  `\frac`) :
   - `{{ n|paren }}` : négatif entre parenthèses, `(-3)`, dans un produit ou une
-    puissance.
-
-  `$f(x) = {{ a|coef }}x^2 {{ b|term('x') }} {{ c|term }}$` donne $x^2-3x+2$
-  pour `a, b, c = 1, -3, 2`.
+    puissance ; la formule marquée n’ajoute jamais de parenthèses ;
+  - `{{ b|signed }}` : nombre avec son signe, `+3`, `-3`, `+0`.
 - Deux éléments écrivent ce qui a une structure, à partir des données de
   `question_setup` :
   - `{{ variation_table(xs, values, up) }}` : tableau de variations. `xs` :
@@ -440,7 +446,7 @@ autre HTML s’affiche tel quel.
 
 N’invente pas de mises en page, de composants, d’API d’exécution ni de
 bibliothèques Python. La seule mise en page prise en charge est `STD`.
-N’invente pas de filtres Jinja : seuls ceux de Jinja et `frac`, `dec`, `coef`, `term`, `signed`, `paren` existent. Si la question demandée
+N’invente pas de filtres Jinja : seuls ceux de Jinja et `frac`, `dec`, `signed`, `paren` existent. Si la question demandée
 nécessite une fonctionnalité non prise en charge, signale-le séparément au lieu
 de proposer une approximation silencieuse.
 

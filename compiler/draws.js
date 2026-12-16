@@ -102,13 +102,16 @@
   }
 
   // Modules Python de la compilation : le module de l’auteur (pywims, lu avec les autres fichiers du
-  // projet), le rendu des tirages (compiler/pywims_draws.py) et tous les widgets.
-  let drawsModule = null;
+  // projet), le rendu des tirages (compiler/pywims_draws.py), le nettoyage des formules
+  // (compiler/pywims_formulas.py) et tous les widgets.
+  const COMPILER_MODULES = ["pywims_draws.py", "pywims_formulas.py"];
+  let compilerModules = null;
   async function pythonModules(pywims) {
     await loadWidgets();
-    drawsModule ??= readText(new URL("pywims_draws.py", scriptBase), "compiler/pywims_draws.py")
-      .catch(error => { drawsModule = null; throw error; });
-    return { "pywims.py": pywims, "pywims_draws.py": await drawsModule, ...widgetModules(loadedNames()) };
+    compilerModules ??= Promise.all(COMPILER_MODULES.map(async name =>
+      [name, await readText(new URL(name, scriptBase), `compiler/${name}`)]))
+      .catch(error => { compilerModules = null; throw error; });
+    return { "pywims.py": pywims, ...Object.fromEntries(await compilerModules), ...widgetModules(loadedNames()) };
   }
 
   // Ce que Python reçoit pour rendre un tirage d’une question (pywims_draws.collect_draw) : ses modèles,

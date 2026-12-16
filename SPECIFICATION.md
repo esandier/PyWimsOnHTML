@@ -663,20 +663,47 @@ SymPy (son affichage réordonne les termes et garde les coefficients 1) ; une
 fonction de substitution dans `question_setup` (deux mécanismes d’insertion au
 lieu d’un).
 
-**Filtres d’écriture**, pour les signes et les coefficients d’un nombre tiré
-(fractions écrites en `\frac`) :
+**Formules marquées : `$& … $`, `$$& … $$`.** L’auteur écrit la formule comme
+il la pense, et le compilateur corrige ce que les valeurs tirées y abîment :
+`$& f(x) = {{ a }}x^2 + {{ b }}x + {{ c }}$` donne $x^2-3x$ pour 1, −3, 0. Le
+marqueur est un `&` suivi d’une espace, juste après le `$` d’ouverture, où TeX
+ne l’admet pas ; sans espace, `$x$&nbsp;cm` serait ambigu. Il est retiré au
+rendu. Le nettoyage (`compiler/pywims_formulas.py`) suit trois règles :
 
-| Filtre | Rôle | 3 | 1 | −1 | 0 | −3 |
-|---|---|---|---|---|---|---|
-| `{{ a\|coef }}` | coefficient en tête d’un terme | `3` | (rien) | `-` | `0` | `-3` |
-| `{{ b\|term('x') }}` | terme suivant, avec son signe ; rien s’il est nul | `+3x` | `+x` | `-x` | (rien) | `-3x` |
-| `{{ c\|term }}` | constante suivante | `+3` | `+1` | `-1` | (rien) | `-3` |
-| `{{ b\|signed }}` | nombre avec son signe | `+3` | `+1` | `-1` | `+0` | `-3` |
-| `{{ n\|paren }}` | négatif entre parenthèses | `3` | `1` | `(-1)` | `0` | `(-3)` |
+| Règle | Avant | Après |
+|---|---|---|
+| terme nul : effacé avec ses facteurs ; `0` s’il ne reste rien | `0x^2 + 3` | `3` |
+| signes : fondus, sans `+` en tête | `x - -3`, `x + -3` | `x + 3`, `x - 3` |
+| coefficient 1 : effacé devant un facteur | `1x - 1e_2` | `x - e_2` |
 
-`$f(x) = {{ a|coef }}x^2 {{ b|term('x') }} {{ c|term }}$` donne $x^2-3x+2$
-pour 1, −3, 2. Un filtre ne calcule rien : il écrit un nombre déjà calculé, et
-refuse ce qui n’est pas un nombre réel.
+- **Seules les valeurs insérées comptent**, celles d’un `{{ … }}` : un `0x` ou
+  un `1x` écrit par l’auteur reste. Aucun calcul, aucun changement d’ordre.
+- **Restent tels quels** : un calcul montré (`0 \times 4`, `1 \cdot x`, `a/b`),
+  un nombre avec un exposant (`x^0`, `1^2`), devant une unité (`1\,\text{cm}`),
+  ou seul (`(0, 1)`, `x = 0`).
+- **À la charge de l’auteur** : les parenthèses d’un négatif dans un produit ou
+  une puissance (`paren`), celles d’une somme insérée après un `-`, et les
+  tirages dégénérés (`|-0x|`).
+- Le nettoyage vaut dans l’énoncé, l’explication et un bloc des choix, et sur
+  ce qu’un `{% set %}` apporte à la formule ; pas dans un texte construit en
+  Python (`feedback`). Une formule marquée qui n’est pas fermée est une erreur.
+- Sur demande seulement : nettoyer toutes les formules changerait en silence
+  un calcul montré exprès. Solutions écartées : les filtres `coef` et `term`
+  (retirés en décembre 2026), où il fallait savoir quel terme vient en tête et
+  s’il peut être nul ; un analyseur de TeX, sept fois plus long sans bénéfice
+  sur les questions existantes.
+
+Cas vérifiés : `tests/formula-cases.json`.
+
+**Filtres d’écriture**, pour un nombre seul (fractions écrites en `\frac`) :
+
+| Filtre | Rôle | 3 | −1 | 0 | −3 |
+|---|---|---|---|---|---|
+| `{{ b\|signed }}` | nombre avec son signe | `+3` | `-1` | `+0` | `-3` |
+| `{{ n\|paren }}` | négatif entre parenthèses | `3` | `(-1)` | `0` | `(-3)` |
+
+Un filtre ne calcule rien : il écrit un nombre déjà calculé, et refuse ce qui
+n’est pas un nombre réel.
 
 **Éléments d’écriture.** Ce qui a une structure et que plusieurs questions
 recopiaient est rendu par un élément, un widget (§ 2.11) que l’énoncé ou
@@ -865,8 +892,9 @@ importé de `pywims` (`from pywims import *`) n’est pas un masque.
     `question_check` importent (`tex`, `mcq`, `math_expression`, `ANY`,
     `given`, les éléments), et la préparation de `question_check` ;
   - `compiler/pywims_draws.py`, le rendu des tirages : Jinja, filtres, appel
-    des widgets, contrôle des chaînes de l’auteur ; il ne sert qu’à la
-    compilation ;
+    des widgets, contrôle des chaînes de l’auteur ; et
+    `compiler/pywims_formulas.py`, le nettoyage des formules marquées
+    (§ 2.10) ; ils ne servent qu’à la compilation ;
   - le paquet `pywims_widgets`, le dossier `widgets/` (§ 2.11).
   Le compilateur les lit avec les autres fichiers du projet, à son ouverture
   (§ 11.1), et les installe dans son Pyodide (`setModules`). Le fichier
@@ -1183,6 +1211,7 @@ archive `…-scorm.zip` qui contient `imsmanifest.xml` et la feuille,
 | `runtime/correction.js` | correction par défaut sans Python (§ 2.6) : comparaison des choix et des textes, aux différences typographiques près ; utilisée par le fichier généré et par le compilateur |
 | `runtime/pywims.py` | module `pywims` de l’auteur (§ 3) : `tex`, `mcq`, `math_expression`, `ANY`, `given`, accès aux éléments ; préparation de `question_check` |
 | `compiler/pywims_draws.py` | rendu des tirages à la compilation : Jinja, filtres, appel des widgets, contrôle des chaînes de l’auteur |
+| `compiler/pywims_formulas.py` | nettoyage des formules marquées `$& … $` (§ 2.10) |
 | `runtime/python.js` | Pyodide partagé, dans un Web Worker (la page ne gèle pas, un calcul sans fin peut être arrêté) : création et relance du Worker, appels asynchrones, sessions par question. L’interface reste asynchrone et inchangée pour `question.js` et le compilateur |
 | `runtime/python-worker.js` | script du Worker (§ 3) : chargement de Pyodide et des paquets, installation des modules Python, graines, exécution du code des sessions |
 | `runtime/fields.js` | outils communs sur les champs d’une question (lire, écrire, figer, animer), et registre des widgets avec leurs comportements par défaut (§ 2.11) |
@@ -1675,6 +1704,9 @@ Une page `guide/` (« Créer »), en sections :
   `question_check` ; pas d’exemple recopié, les modèles se déplient juste au-dessus.
 - **Les champs de réponse** : syntaxe commune, puis un élément dépliable par
   type de champ, le barème et `ANY`.
+- **Les fonctions du module `pywims`** : tableau de ce qui s’importe, puis un élément
+  dépliable par fonction (`math_expression`, `tex`, `mcq`) et par élément (`interval`,
+  `variation_table`). Une fonction ajoutée au module y est décrite aussi.
 - **Compiler et publier**, **Bon à savoir** (entraînement seulement, poids de
   Python, renvoi à `PROMPT.md`, référence complète du format).
 - Les modèles sont des questions vérifiées par les tests, comme celles de la
