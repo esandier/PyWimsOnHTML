@@ -140,6 +140,10 @@
         disparaît, un coefficient 1 ne s’écrit pas, <code>+ -3</code> devient <code>- 3</code>. Seules les
         valeurs <code>{{ … }}</code> sont corrigées : un 0 ou un 1 que vous avez écrit reste, comme ceux d’un
         calcul avec <code>\times</code> ou <code>\cdot</code>.</li>
+      <li>Une expression SymPy calculée dans <code>question_setup</code> s’écrit aussi sans 0, 1 ni signe en
+        trop : avec <code>x, y = symbols("x y")</code> et <code>image = A * Matrix([x, y])</code>,
+        <code>${{ image[0] }}$</code> affiche x − 3y pour les coefficients 1 et −3. L’énoncé vient alors du même calcul que la
+        solution ; en revanche, SymPy choisit l’ordre des termes et développe <code>2*(x+1)</code>.</li>
       <li>Deux filtres écrivent un nombre seul : <code>{{ n|paren }}</code> met un négatif entre parenthèses,
         <code>(-3)</code>, et <code>{{ b|signed }}</code> écrit toujours le signe, <code>+3</code> ou
         <code>-3</code>.</li>

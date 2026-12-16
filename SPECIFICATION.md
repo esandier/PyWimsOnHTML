@@ -687,6 +687,11 @@ rendu. Le nettoyage (`compiler/pywims_formulas.py`) suit trois règles :
 - Le nettoyage vaut dans l’énoncé, l’explication et un bloc des choix, et sur
   ce qu’un `{% set %}` apporte à la formule ; pas dans un texte construit en
   Python (`feedback`). Une formule marquée qui n’est pas fermée est une erreur.
+- **Autre moyen : une expression SymPy**, quand elle résulte du calcul de la
+  solution (`v1, v2 = P.T * Matrix(symbols("e_1 e_2"))`, puis `{{ v1 }}`) : elle
+  s’écrit déjà sans bizarrerie, et l’énoncé ne peut pas contredire la solution.
+  Mais SymPy choisit l’ordre des termes, développe `2*(x+1)` et écrit `\log` ;
+  la formule marquée sert quand la forme compte.
 - Sur demande seulement : nettoyer toutes les formules changerait en silence
   un calcul montré exprès. Solutions écartées : les filtres `coef` et `term`
   (retirés en décembre 2026), où il fallait savoir quel terme vient en tête et

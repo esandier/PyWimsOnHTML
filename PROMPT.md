@@ -205,14 +205,28 @@ dit pourquoi.
     rationnel sans décimal fini reste une fraction), et `{{ v|dec(2) }}`
     l’arrondit à deux décimales, au plus proche. N’emploie `dec` que dans une
     formule `$…$`. N’arrondis pas toi-même avec `round` (il arrondit 2,675 à 2,67).
+- **Expression SymPy** : quand une combinaison linéaire, un polynôme développé,
+  une image par une matrice ou une dérivée résulte du calcul de la solution,
+  calcule-la avec des symboles et écris `{{ expression }}`. SymPy écrit les
+  signes, omet les 1 et les termes nuls, et l’énoncé ne peut pas contredire la
+  solution :
+  ```
+  A = Matrix(2, 2, lambda i, j: randint(-5, 10))
+  # Les colonnes de A sont les coordonnées de f(e_1) et f(e_2), d’où la transposée.
+  image_1, image_2 = A.T * Matrix(symbols("e_1 e_2"))
+  ```
+  puis `$f(e_1) = {{ image_1 }}$` dans l’énoncé. Mais SymPy choisit l’écriture :
+  `2*(x+1)` devient $2x+2$, `y-x` devient $-x+y$, `ln` s’écrit $\log$. Quand la
+  forme compte (factorisée, ordre des termes, $\ln$, valeurs absolues, calcul
+  montré), emploie la formule marquée :
 - **Formule marquée `$& … $` (ou `$$& … $$`)** : écris la formule avec ses `+`
   et ses coefficients, et le compilateur corrige ce que les valeurs tirées y
   abîment. `$& f(x) = {{ a }}x^2 + {{ b }}x + {{ c }}$` donne $x^2-3x$ pour
   `a, b, c = 1, -3, 0` : un terme nul disparaît (`0` s’il ne reste rien), un
   coefficient 1 ne s’écrit pas, `+ -3` devient `- 3` et `- -3` devient `+ 3`.
-  - Emploie-la pour toute formule où un coefficient ou un terme tiré peut être
-    négatif, nul ou égal à ±1, aussi dans un bloc des choix : `$& |x - {{ a }}|$`,
-    `$& {{ a }}e_1 + {{ b }}e_2$`. Ne traite pas ces cas avec des `{% if %}`.
+  - Emploie-la, sauf si une expression SymPy convient, pour toute formule où un
+    coefficient ou un terme tiré peut être négatif, nul ou égal à ±1, aussi
+    dans un bloc des choix : `$& |x - {{ a }}|$`, `$& {{ a }}(x - {{ b }})^2$`. Ne traite pas ces cas avec des `{% if %}`.
   - Le `&` est suivi d’une espace ; il n’y en a pas avant le `$` de fermeture.
   - Seules les valeurs `{{ … }}` sont corrigées. Un calcul avec `\times`,
     `\cdot` ou `/` garde ses 0 et ses 1.
