@@ -1186,7 +1186,7 @@
                 viewport.dataset.visibleRows !== "3" ||
                 Math.abs(bounds.width - 2 * padding - (3 * cell.width + 2 * gap)) > 0.5 ||
                 Math.abs(bounds.height - 2 * padding - (3 * cell.height + 2 * gap)) > 0.5 ||
-                Math.abs(padding - gap) > 0.5 ||
+                padding < 1 || padding > gap ||
                 visibleInputs.length !== 9 ||
                 getComputedStyle(viewport).overflowX !== "clip" ||
                 getComputedStyle(viewport).overflowY !== "clip") {
@@ -1252,12 +1252,11 @@
           });
           test("les crochets matriciels utilisent des angles droits", () => {
             if (!questionCss.includes(".pw-matrix-delimiter {") ||
-                !questionCss.includes("border-top: 2px solid var(--pw-input-border)") ||
-                !questionCss.includes("border-bottom: 2px solid var(--pw-input-border)") ||
+                !questionCss.includes("border-block-width: var(--pw-bracket-line)") ||
                 !questionCss.includes(".pw-matrix-delimiter-left {") ||
-                !questionCss.includes("border-left: 2px solid var(--pw-input-border)") ||
+                !questionCss.includes("border-left-width: var(--pw-bracket-line)") ||
                 !questionCss.includes(".pw-matrix-delimiter-right {") ||
-                !questionCss.includes("border-right: 2px solid var(--pw-input-border)")) {
+                !questionCss.includes("border-right-width: var(--pw-bracket-line)")) {
               throw new Error("Les délimiteurs de matrice ne forment pas des crochets droits.");
             }
           });

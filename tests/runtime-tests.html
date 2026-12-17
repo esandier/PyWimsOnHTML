@@ -979,6 +979,70 @@ window.PyWimsPython = (() => {
         frame.remove();
       });
 
+      await test("Entrée quitte un champ ; un choix à la souris quitte la liste, pas un choix au clavier", async () => {
+        const question = {
+          question_title: "Quitter", question_layout: "STD", question_setup: "s = 0",
+          question_statement: "{{ input_text('t', solution=s) }} {{ input_select('l', choices=c, solution=s) }}"
+        };
+        const draws = [{ seed: 0, context: {}, solutions: { t: "1", l: 1 },
+          choices: { l: ["oui", "non"] }, orders: { l: [0, 1] } }];
+        const { $, frame, window: frameWindow } = await openQuestion(question, draws, {});
+        await waitFor(() => $("#q1-form_txt_t"), "affichage des champs");
+        const page = frameWindow.document;
+        const send = (target, type, name, options = {}) =>
+          target.dispatchEvent(new frameWindow[type](name, { bubbles: true, ...options }));
+        const text = $("#q1-form_txt_t");
+        const select = $("#q1-form_select_l");
+        text.focus();
+        send(text, "KeyboardEvent", "keydown", { key: "1" });
+        if (page.activeElement !== text) throw new Error("Une touche ordinaire a fait quitter le champ.");
+        send(text, "KeyboardEvent", "keydown", { key: "Enter" });
+        if (page.activeElement === text) throw new Error("Entrée n’a pas fait quitter le champ.");
+        select.focus();
+        send(select, "KeyboardEvent", "keydown", { key: "ArrowDown" });
+        send(select, "Event", "change");
+        if (page.activeElement !== select) throw new Error("Une flèche du clavier a fait quitter la liste.");
+        send(select, "PointerEvent", "pointerdown");
+        send(select, "Event", "change");
+        if (page.activeElement === select) throw new Error("Le choix à la souris n’a pas fait quitter la liste.");
+        frame.remove();
+      });
+
+      await test("la main d’une matrice se prend et se repose d’un clic ; au doigt, elle se lâche en levant le doigt", async () => {
+        const question = {
+          question_title: "Main", question_layout: "STD", question_setup: "s = 0",
+          question_statement: "{{ input_vmatrix('m', max_rows=5, max_cols=5, solution=M) }}"
+        };
+        const draws = [{ seed: 0, context: {}, solutions: { m: [["1", "2"]] } }];
+        const { $, frame, window: frameWindow } = await openQuestion(question, draws, {});
+        await waitFor(() => $("#q1 .pw-vmatrix-resize"), "affichage de la matrice");
+        const hand = $("#q1 .pw-vmatrix-resize");
+        const viewport = $("#q1 .pw-vmatrix-viewport");
+        hand.setPointerCapture = () => {}; // refuse un pointeur simulé
+        const send = (target, name, clientX, pointerType) => target.dispatchEvent(new frameWindow.PointerEvent(name,
+          { bubbles: true, cancelable: true, button: 0, pointerId: 1, pointerType, clientX, clientY: 0 }));
+        const expect = (columns, dragging, moment) => {
+          if (viewport.dataset.visibleColumns !== String(columns) || hand.classList.contains("is-dragging") !== dragging) {
+            throw new Error(`${moment} : ${viewport.dataset.visibleColumns} colonnes, main « ${hand.className} ».`);
+          }
+        };
+        const page = frameWindow.document.body;
+        send(hand, "pointerdown", 0, "mouse");
+        send(hand, "pointerup", 0, "mouse");
+        send(page, "pointermove", 500, "mouse");
+        expect(5, true, "Main prise d’un clic");
+        send(hand, "pointerdown", 500, "mouse");
+        send(hand, "pointerup", 500, "mouse");
+        send(page, "pointermove", 0, "mouse");
+        expect(5, false, "Main reposée d’un clic");
+        send(hand, "pointerdown", 500, "touch");
+        send(hand, "pointermove", 0, "touch");
+        expect(1, true, "Glissement au doigt");
+        send(hand, "pointerup", 0, "touch");
+        expect(1, false, "Doigt levé");
+        frame.remove();
+      });
+
       await test("l’aperçu du compilateur montre toujours le premier tirage", async () => {
         const fields = { ...choiceWithoutApres, question_statement: "Valeur {{ a }} : {{ input_radio('r', choices=choix, solution=bonne) }}" };
         const draws = ["1", "2", "3", "4", "5"].map((a, seed) => ({ ...choiceDraws[0], seed, context: { a } }));

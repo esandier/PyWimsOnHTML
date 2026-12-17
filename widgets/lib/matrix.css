@@ -1,56 +1,95 @@
 /* Matrices à remplir, fixes et redimensionnables (widgets/lib/matrix.js) : emporté une fois par page,
    avec les widgets input_matrix et input_vmatrix (SPECIFICATION.md, § 2.11). Les cases sont des champs
    texte, dont le style commun est dans css/question.css. */
-/* Délimiteurs et disposition tabulaire des matrices. */
+/* La matrice à remplir a les mesures d’une matrice écrite par MathJax dans l’énoncé (demande de
+   l’utilisateur, décembre 2026) ; seul le fond gris des cases la distingue. Les nombres ci-dessous sont
+   donc ceux de MathJax 3.2.2, en em de TeX, vérifiés sur la page :
+   - taille : MathJax donne à ses minuscules (0,442 em) la hauteur de celles du texte, soit 1ex. Écrite
+     de même, la taille suit toute charte ; un nombre fixe de pixels ne valait que pour une police ;
+   - une ligne tous les 1,4 em, une colonne de « −2 » tous les 2,28 em : ici, case et écart compris. La
+     case est haute de 1,2 em et non de 1 : le gris entoure les chiffres, et la barre de « 1/2 » n’est
+     pas coupée. Les crochets, qui suivent les cases, ont donc 0,2 em de plus que ceux de MathJax ;
+   - crochets : ceux de deux lignes par défaut ; pour une matrice fixe (data-rows, matrix.js), le dessin
+     que MathJax donne à ce nombre de lignes, plus épais à partir de trois. Pas pour une matrice
+     redimensionnable : ses crochets changeaient d’épaisseur sous la main de l’élève. */
 .pw-matrix-frame {
+  position: relative;
+  top: -0.03em; /* « middle » est à 0,22 em au-dessus de la ligne ; TeX centre à 0,25 em */
   display: inline-flex;
   align-items: stretch;
   vertical-align: middle;
+  font-size: calc(1ex / 0.442);
+  line-height: 1;
 }
 
 .pw-matrix-delimiter {
-  width: 0.55em;
-  border-top: 2px solid var(--pw-input-border);
-  border-bottom: 2px solid var(--pw-input-border);
+  --pw-bracket-line: 0.062em;
+  width: 0.269em;
+  border: 0 solid var(--pw-text-color);
+  border-block-width: var(--pw-bracket-line);
 }
 
 .pw-matrix-delimiter-left {
-  border-left: 2px solid var(--pw-input-border);
+  border-left-width: var(--pw-bracket-line);
 }
 
 .pw-matrix-delimiter-right {
-  border-right: 2px solid var(--pw-input-border);
+  border-right-width: var(--pw-bracket-line);
 }
 
+[data-rows]:not([data-rows="2"]) > .pw-matrix-delimiter {
+  --pw-bracket-line: 0.084em;
+  width: 0.347em;
+}
+
+[data-rows][data-rows="1"] > .pw-matrix-delimiter {
+  --pw-bracket-line: 0.04em;
+  width: 0.137em;
+}
+
+/* border-spacing compte aussi autour de la table : les marges négatives le retirent. */
 .pw-matrix {
   border-spacing: 0.2em;
-  margin: 0.5em 0.15em;
+  margin: -0.2em -0.1em;
 }
 
+.pw-matrix td {
+  padding: 0;
+}
+
+/* line-height: 0 : la case a exactement la hauteur de son champ. */
 .pw-matrix-cell {
+  display: block;
   position: relative;
+  line-height: 0;
 }
 
+/* Largeur minimale : de quoi lire « −13 ». */
 .pw-matrix-cell .pw-input {
-  min-width: 0;
+  width: 2.1em;
+  min-width: 2.1em;
+  height: 1.2em;
+  padding: 0;
+  font-family: "PyWims Matrix", var(--pw-body-font);
+  font-size: inherit;
+  line-height: 1.1;
   text-align: center;
 }
 
 /* La grille redimensionnable reste immobile par rapport à ses crochets ; la poignée est placée
    après le crochet droit, dans une marge réservée, pour ne pas le recouvrir. */
 .pw-vmatrix-frame {
-  position: relative;
-  margin-right: 1.6em;
+  margin-right: 2em;
 }
 
-/* Mêmes espacements qu'une matrice fixe : marge extérieure de la table, et une marge intérieure
-   égale à l'écart entre cases, où le contour de focus d'une case du bord reste visible. La
-   largeur posée par le script est celle des cases visibles, marge intérieure non comprise. */
+/* Mêmes écarts qu'une matrice fixe. La marge intérieure laisse voir le contour de focus d'une case du
+   bord ; en hauteur, la marge négative la retire, pour que les crochets gardent leur mesure. La largeur
+   posée par le script est celle des cases visibles, marge intérieure non comprise. */
 .pw-vmatrix-viewport {
   display: inline-block;
   box-sizing: content-box;
-  padding: 0.2em;
-  margin: 0.5em 0.15em;
+  padding: 0.1em;
+  margin: -0.1em 0;
   overflow: clip;
   vertical-align: middle;
   touch-action: none;
@@ -71,21 +110,67 @@
   height: var(--pw-vmatrix-cell-height, auto);
 }
 
+/* Poignée : la main de PyWims, redessinée (une image sans origine connue, et floue une fois agrandie).
+   Sans cadre de bouton ; elle se referme quand on la saisit
+   (is-dragging, posée par le script : sur un écran tactile, « :active » ne suit pas le doigt). */
 .pw-vmatrix-resize {
   position: absolute;
-  right: -1.5em;
-  bottom: 0;
+  right: -2.15em;
+  bottom: -0.65em;
   z-index: 12;
-  width: 1.25em;
-  height: 1.25em;
+  width: 2em;
+  height: 2em;
   padding: 0;
-  border: 1px solid var(--pw-input-border);
-  border-radius: 0.25em;
-  background: var(--pw-action-background);
+  border: 0;
+  border-radius: var(--pw-field-radius);
+  background: none;
   color: var(--pw-text-color);
-  cursor: nwse-resize;
-  line-height: 1;
+  cursor: grab;
   touch-action: none;
+}
+
+/* Zone sensible plus large que le dessin, pour le doigt. Elle ne s’étend pas vers la gauche, où elle
+   couvrirait la dernière case. */
+.pw-vmatrix-resize::after {
+  position: absolute;
+  inset: -0.5em -0.5em -0.5em 0;
+  content: "";
+}
+
+.pw-vmatrix-resize.is-dragging {
+  cursor: grabbing;
+}
+
+.pw-vmatrix-resize:focus-visible {
+  outline: 2px solid var(--pw-field-focus);
+}
+
+/* Un seul tracé par main, dessiné deux fois : un trait épais sombre, puis un trait blanc moins épais.
+   Ce qui dépasse du premier fait le contour et sépare les doigts. */
+.pw-hand {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pw-hand-outline {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-width: 25;
+}
+
+.pw-hand-skin {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 12;
+}
+
+.pw-vmatrix-resize.is-dragging .pw-hand-open,
+.pw-vmatrix-resize:not(.is-dragging) .pw-hand-closed {
+  display: none;
 }
 
 /* Case donnée (given(v), input_matrix) : la valeur seule, comme une formule écrite au tableau, centrée
@@ -93,11 +178,8 @@
    Écarté : une case grisée avec la valeur, qui ressemblait à un champ désactivé. */
 .pw-matrix-given {
   display: block;
-  padding: 0 0.3em;
+  /* La même police que les champs : sa hauteur de minuscules (0,442 em) ramène MathJax à la taille des
+     autres formules, qu’il recalculerait sinon dans une matrice déjà agrandie. */
+  font-family: "PyWims Matrix";
   text-align: center;
-}
-
-/* Style compact : traits fins, comme les champs. */
-[data-style="compact"] .pw-matrix-delimiter {
-  border-width: 1.5px;
 }

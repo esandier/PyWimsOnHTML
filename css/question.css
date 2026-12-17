@@ -1,3 +1,14 @@
+/* Aspect des champs de réponse (nombre, texte, formule, case de matrice, liste), réglé ici pour tous.
+   « :where » ne pèse rien dans la cascade : une charte (brand.css), même chargée avant ce fichier,
+   peut redéfinir ces variables dans son « :root ».
+   Le champ est un fond gris sans cadre (choix sur une page d’essai, décembre 2026) : dans une matrice,
+   les cadres de 2 px et les arrondis de chaque case pesaient plus que les coefficients. */
+:where(:root) {
+  --pw-field-background: #dce2e7;
+  --pw-field-radius: 4px;
+  --pw-field-focus: var(--pw-brand-navy);
+}
+
 /* Réinitialisation minimale et typographie commune à la page de question. */
 * {
   box-sizing: border-box;
@@ -722,14 +733,44 @@ body:not([data-scored]) .pw-help-score {
   pointer-events: none;
 }
 
-/* Aspect commun aux contrôles et aux champs de réponse. */
+/* Aspect commun aux champs de réponse. La bordure transparente garde sa place aux états qui en ont une
+   (valeur libre, impression) et reste visible quand le système impose ses couleurs (contraste élevé).
+   Police du texte, comme les listes. Essayé et écarté : une police à empattements du système
+   (Cambria), pour rappeler les formules ; ce n’était pas la leur, et la page en montrait trois.
+   Au moins 16 px : en dessous, un iPhone agrandit la page dès qu’on touche le champ. */
 .input {
   width: auto;
-  border: 2px solid var(--pw-input-border);
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--pw-field-radius);
   color: var(--pw-text-color);
+  background: var(--pw-field-background);
+  font-family: inherit;
   font-size: 12pt;
-  font-style: italic;
+  line-height: 1.25; /* 24 px de haut, comme une liste, quelle que soit la police de la charte */
+}
+
+/* Champ où l’on écrit : fond blanc et contour, posé sur le bord du champ. Un contour ne prend pas de
+   place : rien ne bouge. Le rouge d’une charte est écarté, il se confondrait avec « faux ». */
+.input:focus,
+.input:focus-within,
+.pw-select:focus-visible {
+  outline: 2px solid var(--pw-field-focus);
+  outline-offset: -1px;
+}
+
+/* Le fond blanc dit « on écrit ici » : pas pour une liste, où l’on n’écrit rien, et qui semblait
+   encore en attente une fois le choix fait. */
+.input:focus,
+.input:focus-within {
+  background: #fff;
+}
+
+/* Les fonds ne s’impriment pas : sur papier, le champ retrouve un cadre. */
+@media print {
+  .input,
+  .pw-select {
+    border-color: var(--pw-input-border);
+  }
 }
 
 /* Variantes des widgets de saisie : texte, MathLive et matrice. */
@@ -743,10 +784,13 @@ body:not([data-scored]) .pw-help-score {
    de la question : dans une zone qui défile de l'énoncé (tableau de la loi d'une variable, octobre
    2026), il n'était plus contenu par elle, faisait défiler la page en largeur sur téléphone et
    restait immobile quand on faisait défiler le tableau. Écarté : demander à l'auteur de positionner
-   sa zone, un piège qu'il ne peut pas deviner. */
+   sa zone, un piège qu'il ne peut pas deviner.
+   line-height: 0 : l'enveloppe a la hauteur du champ. Avec celle du texte, elle était plus haute, et le
+   vrai champ, posé en haut, se trouvait 3 px au-dessus de son fantôme, donc de la ligne du texte. */
 .pw-input-wrapper {
   display: inline-block;
   position: relative;
+  line-height: 0;
 }
 
 /* Champ texte (input_text, input_value) : 8em suffisent à une réponse courte. Sans largeur, le
@@ -754,6 +798,7 @@ body:not([data-scored]) .pw-help-score {
    à la ligne. Un attribut style de l’auteur l’emporte toujours. Les cases de matrice ont leur règle. */
 .pw-input-wrapper .pw-input {
   width: 8em;
+  padding: 1px 0.4em;
 }
 
 /* Champ MathLive aussi bas qu’il le peut vide (33 px), et qui ne grandit que pour une formule haute
@@ -765,7 +810,6 @@ body:not([data-scored]) .pw-help-score {
   display: inline-block;
   padding: 0.1em 0.4em;
   vertical-align: middle;
-  font-style: normal;
 }
 
 /* Largeur aussi : MathLive donne à chaque bouton 34 px et 4 px de marge, pour des icônes de 21 et
@@ -844,7 +888,7 @@ body:not([data-scored]) .pw-help-score {
   align-items: center;
   gap: 0.6em;
   padding: 0.35em 0.7em;
-  border-radius: 8px;
+  border-radius: var(--pw-field-radius);
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
@@ -951,14 +995,11 @@ mjx-container > mjx-assistive-mml {
   content: "✗";
 }
 
-/* Liste déroulante (SPECIFICATION.md, § 2.9), deux aspects choisis sur une page d’essai (Edge,
-   Firefox, 375 px, octobre 2026). Par défaut, celui d’un champ input_value (.input) : la liste se
-   reconnaît à côté des autres champs. Avec inline=true (.is-inline), un cadre fin en pointillé de la
-   hauteur de la ligne, pour un texte à trous. Dans les deux, « choisir » en gris et en italique tant
-   que rien n’est choisi, et une flèche « ▾ » (élément frère, posé sur la marge droite du <select>)
-   qui disparaît après vérification. L’aspect précédent (trou de 4em souligné en pointillé, sans
-   flèche) jurait à côté d’un champ encadré et ne disait pas qu’il fallait choisir. Écartés sur la
-   page d’essai : pastille, trait continu, surligneur, crochets (confondus avec un intervalle). */
+/* Liste déroulante (SPECIFICATION.md, § 2.9) : le fond gris des autres champs, dans la police du texte,
+   puisqu’on y lit des mots. Avec inline=true (.is-inline), la hauteur est celle de la ligne, pour un
+   texte à trous. Dans les deux, « choisir » en gris et en italique tant que rien n’est choisi, et une
+   flèche « ▾ » (élément frère, posé sur la marge droite du <select>) qui disparaît après
+   vérification. Aspects écartés : DECISIONS.md, § 2.9. */
 .pw-select-wrapper {
   position: relative;
   display: inline-block;
@@ -966,22 +1007,18 @@ mjx-container > mjx-assistive-mml {
 
 .pw-select {
   margin: 0;
-  border: 2px solid var(--pw-input-border);
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--pw-field-radius);
   padding: 1px 1.5em 1px 0.4em;
   color: var(--pw-text-color);
-  background: #fff;
-  /* Police par défaut du navigateur, comme le champ texte (.input), qui n’hérite pas de celle de la
-     page : avec celle du texte, la liste était plus haute de 2 à 3 px. Alignée, comme lui, sur la
-     ligne de base. min-height : sous Edge, la liste restait 1 px plus basse (23 px contre 24). */
-  font-size: 12pt;
-  font-style: italic;
-  min-height: 1.5em;
+  background: var(--pw-field-background);
+  font: inherit;
+  line-height: 1.25; /* hauteur d’un champ texte : 24 px */
   vertical-align: baseline;
   appearance: none;
   cursor: pointer;
   /* Plus long texte (fitSelects), marges, bordures, et 4px pour l’arrondi du <select>. */
-  width: calc(var(--pw-select-text-width, 6em) + 1.9em + 8px);
+  width: calc(var(--pw-select-text-width, 6em) + 1.9em + 6px);
 }
 
 /* Les options d’une liste ouverte gardent l’aspect ordinaire, pas le gris de « choisir ». */
@@ -991,7 +1028,8 @@ mjx-container > mjx-assistive-mml {
 }
 
 .pw-select.is-empty {
-  color: color-mix(in srgb, var(--pw-text-color) 55%, #fff);
+  color: color-mix(in srgb, var(--pw-text-color) 70%, #fff);
+  font-style: italic;
 }
 
 .pw-select-arrow {
@@ -999,15 +1037,10 @@ mjx-container > mjx-assistive-mml {
   top: 50%;
   right: 0.5em;
   transform: translateY(-50%);
-  color: color-mix(in srgb, var(--pw-text-color) 50%, #fff);
+  color: color-mix(in srgb, var(--pw-text-color) 70%, #fff);
   font-size: 0.8em;
   font-style: normal;
   pointer-events: none;
-}
-
-.pw-select:focus-visible {
-  outline: 2px solid color-mix(in srgb, var(--pw-brand-navy) 40%, transparent);
-  outline-offset: 2px;
 }
 
 /* Figée après vérification : la couleur du verdict, sans le gris d’un champ inactif ; plus de
@@ -1023,13 +1056,11 @@ mjx-container > mjx-assistive-mml {
 }
 
 .pw-select.is-correct {
-  border-color: var(--pw-correct-text);
   color: var(--pw-correct-text);
   background: var(--pw-correct-background);
 }
 
 .pw-select.is-incorrect {
-  border-color: var(--pw-incorrect-text);
   color: var(--pw-incorrect-text);
   background: var(--pw-incorrect-background);
 }
@@ -1044,38 +1075,19 @@ mjx-container > mjx-assistive-mml {
 
 .is-inline .pw-select {
   width: calc(var(--pw-select-text-width, 4em) + 1.4em + 6px);
-  border: 1px dashed var(--pw-input-border);
-  border-radius: 4px;
   padding: 0 1.1em 0 0.3em;
-  min-height: 0;
-  background: transparent;
-  font: inherit;
   line-height: 1.35;
-}
-
-.is-inline .pw-select.is-empty {
-  font-style: italic;
 }
 
 .is-inline .pw-select-arrow {
   right: 0.35em;
 }
 
-/* Après vérification, le cadre disparaît (transparent : rien ne bouge) ; reste le fond du verdict. */
+/* Après vérification, la place de la flèche est rendue. */
 .is-inline .pw-select.is-correct,
 .is-inline .pw-select.is-incorrect {
   width: calc(var(--pw-select-text-width, 4em) + 0.6em + 6px);
-  border-color: transparent;
   padding-right: 0.3em;
-}
-
-/* Le fond transparent de .is-inline .pw-select, plus précis, l’emporterait sur celui du verdict. */
-.is-inline .pw-select.is-correct {
-  background: var(--pw-correct-background);
-}
-
-.is-inline .pw-select.is-incorrect {
-  background: var(--pw-incorrect-background);
 }
 
 /* Champ fantôme qui conserve les dimensions du champ texte pendant l’animation. */
@@ -1091,73 +1103,30 @@ mjx-container > mjx-assistive-mml {
 
 /* Couleurs de correction et de retour définies par la charte de l’organisation. */
 .pw-input.is-correct {
-  border-color: var(--pw-correct-text);
-  background: var(--pw-correct-background);
-}
-
-.pw-input.is-incorrect {
-  border-color: var(--pw-incorrect-text);
-  background: var(--pw-incorrect-background);
-}
-
-/* inline=true sur un champ texte (input_text, input_value, SPECIFICATION.md, § 2.3) : l’aspect de la
-   liste inline (.is-inline .pw-select), pour qu’un texte à trous mêle listes et champs sans disparate.
-   La règle vise aussi le fantôme, qui garde ainsi les dimensions du champ. La largeur reste fixe
-   (8em ou style de l’auteur) : un champ qui suivrait sa saisie ferait bouger la phrase à chaque
-   caractère. */
-.pw-input-wrapper.is-inline .pw-input {
-  border: 1px dashed var(--pw-input-border);
-  border-radius: 4px;
-  padding: 0 0.3em;
-  background: transparent;
-  font: inherit;
-  line-height: 1.35;
-}
-
-/* Focus d’un champ ou d’une liste inline : le pointillé passe en gras (2 px), sans que rien ne bouge.
-   En border-box, la largeur est fixe : les marges intérieures rendent le pixel pris de chaque côté,
-   et le texte reste en place ; la hauteur, elle, suit le contenu : la marge de -1 px en haut et en
-   bas rend les deux pixels gagnés. Écartés : le contour du navigateur, noir et épais, qui effaçait
-   le pointillé, puis un contour plein écarté du cadre, qui faisait un second cadre autour du
-   premier (Edge, octobre 2026). */
-.pw-input-wrapper.is-inline .pw-input:focus,
-.is-inline .pw-select:focus-visible {
-  margin: -1px 0;
-  border-width: 2px;
-  outline: none;
-}
-
-.pw-input-wrapper.is-inline .pw-input:focus {
-  padding: 0 calc(0.3em - 1px);
-}
-
-.is-inline .pw-select:focus-visible {
-  padding: 0 calc(1.1em - 1px) 0 calc(0.3em - 1px);
-}
-
-/* Après vérification, le cadre disparaît (transparent : rien ne bouge) ; restent le fond et la
-   couleur du texte du verdict, comme pour la liste. Le fond transparent ci-dessus, plus précis que
-   .pw-input.is-correct, masquerait celui du verdict sans ces règles. */
-.pw-input-wrapper.is-inline .pw-input.is-correct,
-.pw-input-wrapper.is-inline .pw-input.is-incorrect {
-  border-color: transparent;
-}
-
-.pw-input-wrapper.is-inline .pw-input.is-correct {
   color: var(--pw-correct-text);
   background: var(--pw-correct-background);
 }
 
-.pw-input-wrapper.is-inline .pw-input.is-incorrect {
+.pw-input.is-incorrect {
   color: var(--pw-incorrect-text);
   background: var(--pw-incorrect-background);
 }
 
+/* inline=true sur un champ texte (input_text, input_value, SPECIFICATION.md, § 2.3) : la police et la
+   hauteur de la ligne, comme la liste inline, pour un texte à trous. La règle vise aussi le fantôme,
+   qui garde ainsi les dimensions du champ. La largeur reste fixe (8em ou style de l’auteur) : un champ
+   qui suivrait sa saisie ferait bouger la phrase à chaque caractère. */
+.pw-input-wrapper.is-inline .pw-input {
+  padding: 0 0.3em;
+  font: inherit;
+  line-height: 1.35;
+}
+
 /* Valeur libre de la solution (« ∗ ») : aucune couleur de correction. */
 .pw-input.is-free {
-  border-style: dashed;
+  border: 1px dashed var(--pw-input-border);
   color: var(--pw-brand-tertiary);
-  font-style: normal;
+  background: transparent;
   text-align: center;
 }
 
@@ -1408,13 +1377,6 @@ mjx-container > mjx-assistive-mml {
   margin-bottom: 0;
 }
 
-/* Champs : traits fins. */
-[data-style="compact"] .input,
-[data-style="compact"] .pw-select-wrapper:not(.is-inline) .pw-select {
-  border-width: 1px;
-  border-radius: 4px;
-}
-
 /* Choix : à la suite dans le texte, sans cadre, chacun à sa largeur ; ils passent à la ligne quand la
    place manque. Le nombre de colonnes calculé par le widget de choix ne sert plus : il ne règle que
    la grille. */
@@ -1432,7 +1394,6 @@ mjx-container > mjx-assistive-mml {
   min-height: 0;
   gap: 0.4em;
   padding: 0.15em 0.35em;
-  border-radius: 4px;
 }
 
 @media (pointer: coarse) {

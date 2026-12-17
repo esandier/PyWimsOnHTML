@@ -236,6 +236,7 @@ window.PyWimsQuestion = (() => {
         section.addEventListener("focusin", activate);
       }
 
+      this.leaveFilledFields();
       this.promptElement.addEventListener("input", () => {
         // Une liste déroulante remplie prend la largeur de son choix (SPECIFICATION.md, § 2.9).
         this.layoutWidgets();
@@ -250,6 +251,25 @@ window.PyWimsQuestion = (() => {
       this.solutionButton.addEventListener("click", () => this.showSolution());
       this.newDrawButton.addEventListener("click", () => this.newDraw());
       this.widgetsReady().then(() => this.updateButtons(), error => this.reportError(error));
+    }
+
+    // Un champ rempli se quitte, et reprend son fond gris (SPECIFICATION.md, § 11.4) : par Entrée dans un
+    // champ où l’on tape, par le choix lui-même dans une liste ouverte à la souris ou au doigt.
+    // Au clavier, une liste garde le focus : sous Windows, chaque flèche y change déjà le choix, et la
+    // quitter au premier changement empêcherait d’atteindre les suivants.
+    leaveFilledFields() {
+      let pointed = null;
+      this.promptElement.addEventListener("pointerdown", event => { pointed = event.target; });
+      this.promptElement.addEventListener("keydown", event => {
+        pointed = null;
+        // isComposing : cette touche Entrée valide une saisie assistée (accents, idéogrammes).
+        if (event.key === "Enter" && !event.isComposing && event.target.matches(".pw-input")) {
+          event.target.blur();
+        }
+      });
+      this.promptElement.addEventListener("change", event => {
+        if (event.target.matches("select") && event.target === pointed) event.target.blur();
+      });
     }
 
     // Affiche un tirage au hasard ; Python attend le premier contact de l’élève (activatePython).

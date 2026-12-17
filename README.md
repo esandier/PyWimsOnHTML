@@ -201,7 +201,7 @@ dépôt :
 - [Valeur approchée à 0,1 près](<questions/L1 - Mathématiques - Calculus - Valeur approchée à 0.1 près.pwq>) — choix
   unique sans `question_check`, corrigé sans Python, avec un barème et une explication de la solution.
 
-Les matrices redimensionnables commencent à 2 × 2 ; la poignée ↘ ajoute ou
+Les matrices redimensionnables commencent à 2 × 2 ; la main au coin de la matrice ajoute ou
 retire des lignes et des colonnes jusqu’aux limites déclarées, à la souris ou
 aux touches fléchées. Seules les cases visibles sont transmises à la correction.
 
@@ -249,4 +249,6 @@ autrement : une vérification manuelle dans ce cas reste utile.
 © 2026 Etienne Sandier. PyWimsOnHTML est un logiciel libre distribué sous la
 licence [CeCILL 2.1](LICENCE), régie par le droit français et compatible avec la
 GNU GPL. Les bibliothèques chargées en ligne (Pyodide, SymPy, MathJax,
-MathLive) gardent leurs propres licences.
+MathLive) gardent leurs propres licences. La police des cases de matrice
+(`widgets/lib/matrix-font.css`) est tirée de celle de MathJax, sous licence
+SIL OFL 1.1.

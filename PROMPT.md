@@ -303,9 +303,10 @@ dit pourquoi.
     place de la case, l’élève ne remplit que les autres, et `question_check`
     reçoit la matrice entière, la valeur donnée à sa place. Il reste au moins
     une case à remplir.
-  - `{{ input_vmatrix('nom', max_rows=5, max_cols=5, solution=variable, input_style='width:2em') }}` :
+  - `{{ input_vmatrix('nom', max_rows=5, max_cols=5, solution=variable) }}` :
     matrice que l’élève redimensionne lui-même. Comme pour une matrice fixe,
-    une case prend la taille de son champ (2em de large par défaut) ;
+    une case prend la taille de son champ (2,1em par défaut, assez pour « −13 » ;
+    `input_style='width:3em'` pour plus long) ;
     `cell_width` et `cell_height` l’imposent si besoin.
   - `{{ input_select('nom', choices=liste, solution=indice) }}` : liste
     déroulante, qui a l’aspect d’un champ (« $X$ suit une loi

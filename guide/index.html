@@ -205,7 +205,7 @@
           <tr><td><code>tolerance</code></td><td>facultatif</td><td>écart admis, par exemple <code>0.01</code> ; 0 par défaut (la valeur exacte). Obligatoire pour une solution comme <code>sqrt(2)</code>.</td></tr>
           <tr><td><code>form</code></td><td>facultatif</td><td>écriture exigée : <code>any</code> (par défaut, toute écriture), <code>integer</code>, <code>decimal</code>, <code>fraction</code>, <code>irreducible</code> (fraction irréductible), <code>scientific</code> (<code>1,5×10^3</code>), <code>percent</code> (<code>42 %</code> pour 0,42)</td></tr>
           <tr><td><code>style</code></td><td>facultatif</td><td>style CSS du champ : <code>'width:5em'</code></td></tr>
-          <tr><td><code>inline</code></td><td>facultatif</td><td><code>inline=true</code> : le champ se fond dans la phrase (cadre fin en pointillé), pour un texte à trous</td></tr>
+          <tr><td><code>inline</code></td><td>facultatif</td><td><code>inline=true</code> : le champ se fond dans la phrase (hauteur et police du texte), pour un texte à trous</td></tr>
         </tbody>
       </table></div>
       <p>La valeur est comparée exactement, sans Python : <code>1,5</code>, <code>1.5</code> et <code>3/2</code> sont
@@ -249,14 +249,14 @@
 
     <details class="field-item">
       <summary><code>input_matrix</code> : matrice de taille fixe</summary>
-<pre><code>{{ input_matrix('M', rows=2, cols=3, solution=product, input_style='width:2.5em') }}</code></pre>
+<pre><code>{{ input_matrix('M', rows=2, cols=3, solution=product) }}</code></pre>
       <div class="table-wrap"><table>
         <thead><tr><th>Paramètre</th><th>Statut</th><th>Rôle</th></tr></thead>
         <tbody>
           <tr><td><code>solution</code></td><td>obligatoire</td><td><code>Matrix</code> SymPy ou liste de lignes</td></tr>
           <tr><td><code>size</code></td><td rowspan="2">l’un ou l’autre</td><td>matrice carrée <code>size × size</code></td></tr>
           <tr><td><code>rows</code>, <code>cols</code></td><td>nombre de lignes et de colonnes</td></tr>
-          <tr><td><code>input_style</code></td><td>facultatif</td><td>style CSS de chaque case (largeur 2em par défaut)</td></tr>
+          <tr><td><code>input_style</code></td><td>facultatif</td><td>style CSS de chaque case (largeur 2,1em par défaut et au moins : assez pour « −13 »)</td></tr>
         </tbody>
       </table></div>
       <p>Les dimensions sont des entiers de 1 à 10, ou des variables de <code>question_setup</code>. Dans
@@ -276,7 +276,8 @@
           <tr><td><code>cell_width</code>, <code>cell_height</code></td><td>facultatif</td><td>taille imposée des cases, par exemple <code>'3em'</code></td></tr>
         </tbody>
       </table></div>
-      <p>L’élève agrandit ou réduit la grille avec une poignée (ou les flèches du clavier). Sans
+      <p>L’élève agrandit ou réduit la grille avec la main placée à son coin : il la fait
+        glisser, ou clique dessus, bouge, puis clique de nouveau ; au clavier, les flèches. Sans
         <code>question_check</code>, une grille aux mauvaises dimensions est fausse.</p>
     </details>
 
@@ -340,7 +341,7 @@ La fonction est {{ input_select('sense', choices=senses, solution=correct, inlin
 [ ] décroissante
 {% endcall %} sur cet intervalle.</code></pre>
       <p>Par défaut, la liste a l’aspect d’un champ, comme <code>input_value</code> à côté d’elle. Avec
-        <code>inline=true</code>, un cadre fin en pointillé, dans la phrase, qui disparaît après vérification.
+        <code>inline=true</code>, elle prend la hauteur de la ligne et la largeur du choix.
         Vide, elle affiche « choisir ». Sur téléphone, le sélecteur du système s’ouvre.</p>
     </details>
 

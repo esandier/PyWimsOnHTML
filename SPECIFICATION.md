@@ -133,7 +133,7 @@ définie par `question_setup`. Chaque champ est un widget (§ 2.11) :
 {{ input_text('verb', solution=form, inline=true) }}
 {{ input_value('length', solution=hypotenuse, tolerance=0.01, form='decimal') }}
 {{ input_math('student_derivative', solution=derivative) }}
-{{ input_matrix('matrix', rows=m, cols=p, solution=product, input_style='width:2em') }}
+{{ input_matrix('matrix', rows=m, cols=p, solution=product, input_style='width:3em') }}
 {{ input_vmatrix('matrix', max_rows=5, max_cols=5, solution=product) }}
 {{ input_radio('answer', choices=choices, solution=correct) }}
 {{ input_checkbox('answers', choices=choices, solution=correct, columns=2) }}
@@ -229,15 +229,13 @@ Les champs MathLive ont leur propre clavier virtuel et ne sont pas concernés.
 
 **Dans une phrase : `inline=true`.** Un champ `input_text` ou `input_value`
 placé au milieu d’une phrase (texte à trous) prend, avec `inline=true`,
-l’aspect de la liste `inline=true` (§ 2.9) : cadre fin en pointillé, de la
-hauteur de la ligne, aux coins à peine arrondis, fond transparent ; la saisie
-s’écrit dans la couleur, la police et la taille du texte, sans italique.
-Après vérification, le cadre devient transparent (rien ne bouge) et il ne
-reste que le fond du verdict, sous la saisie de la couleur du verdict. La largeur ne suit pas la saisie, contrairement
+l’aspect de la liste `inline=true` (§ 2.9) : le fond gris des autres champs,
+à la hauteur de la ligne ; la saisie s’écrit dans la police et la taille du
+texte. La largeur ne suit pas la saisie, contrairement
 à la liste : un champ qui s’élargit à chaque caractère ferait bouger la fin
 de la phrase pendant la frappe ; elle reste celle d’un champ (8 em, ou
-`style='width:…'`). Par défaut (`inline=false`), le champ garde son cadre
-plein. `input_math` n’a pas cet attribut : ses boutons de clavier et de menu
+`style='width:…'`). Par défaut (`inline=false`), le champ est un peu plus
+haut. `input_math` n’a pas cet attribut : ses boutons de clavier et de menu
 l’élargissent trop pour une phrase.
 
 ### 2.4 Contrôles à la compilation
@@ -539,23 +537,20 @@ $[0 ; +\infty[$. »).
 | `fixed_last` | facultatif | nombre de derniers choix non mélangés (§ 10.2) |
 
 - **Aspect par défaut : un champ.** La liste a l’aspect d’un champ
-  `input_value` : même cadre, même police, mêmes couleurs de verdict ; une
-  petite flèche « ▾ », dans le cadre à droite, la distingue d’un champ où l’on
+  `input_value` : même fond, même hauteur, mêmes couleurs de verdict ; une
+  petite flèche « ▾ », à droite, la distingue d’un champ où l’on
   tape. Vide, elle montre « *choisir* », en gris et en italique. Sa largeur
   est celle du plus long texte (choix ou « choisir »), mesurée par le script
   (la largeur naturelle d’un `<select>` laissait, sous Firefox, un choix en
   italique toucher la flèche) : la phrase ne bouge pas quand on choisit. Sa
-  police est celle du navigateur, comme pour un champ texte, et elle a sa
-  hauteur. Après vérification, la flèche disparaît : on ne peut plus choisir.
-- **Aspect `inline=true` : dans la phrase.** Un cadre fin en pointillé, de la
-  hauteur de la ligne, aux coins à peine arrondis, avec la flèche « ▾ »
-  discrète après le texte. Vide, il montre « *choisir* », en gris et en
+  police est celle du texte, puisqu’on y lit des mots. Après vérification, la flèche disparaît : on ne peut plus choisir.
+- **Aspect `inline=true` : dans la phrase.** Le même fond gris, de
+  la hauteur de la ligne, avec la flèche « ▾ » discrète après le texte. Vide, il montre « *choisir* », en gris et en
   italique. Rempli, le choix s’écrit dans la couleur, la police et la taille du
   texte, et le champ prend la largeur du choix : la suite de la phrase se
   décale, ce qu’on accepte pour que le texte rempli se lise comme une phrase
-  ordinaire. Après vérification, le cadre et la flèche disparaissent (le cadre
-  devient transparent : rien ne bouge) ; il ne reste que le fond du verdict,
-  sous le texte de la couleur du verdict.
+  ordinaire. Après vérification, la flèche disparaît et sa place
+  est rendue.
 - **Largeur (`inline=true`).** Un `<select>` natif a toujours la largeur de
   son plus long choix ; le script mesure donc le texte affiché (« choisir » ou
   le choix) et règle la largeur à chaque changement, y compris quand
@@ -1684,6 +1679,20 @@ d’emploi pour créer une question, avec ou sans IA.
 - **Par défaut, une charte neutre** : `css/brand.css`, sans logo ni couleurs
   d’établissement. La charte de l’UPEC devient un exemple,
   `css/brands/upec.css`.
+- **Champs de réponse** : un fond gris sans cadre, le même pour tous (nombre,
+  texte, formule, case de matrice, liste) ; fond blanc et contour pendant la
+  saisie (une liste, où l’on n’écrit rien, garde son fond gris) ; fond et texte
+  de la couleur du verdict après vérification. Entrée quitte le champ, qui
+  redevient gris ; une liste est quittée dès qu’on y choisit à la souris ou au
+  doigt, mais pas au clavier, où chaque flèche change déjà le choix. Trois
+  variables en tête de `css/question.css` le règlent, qu’une charte peut
+  redéfinir : `--pw-field-background`, `--pw-field-radius` et
+  `--pw-field-focus`. La saisie est dans la police du texte, sauf dans une matrice,
+  où elle est dans celle des formules (Computer Modern, 16 Ko emportés par les
+  seules pages qui ont une matrice, `widgets/lib/matrix-font.css`).
+  Une matrice à remplir a la taille, les écarts et les crochets d’une matrice
+  de l’énoncé, quelle que soit la charte ; seul le fond gris la distingue. À l’impression, où les fonds disparaissent, les champs
+  ont un cadre fin.
 - **Charte du dossier** : si le dossier de questions contient un fichier
   `brand.css` à sa racine, il remplace la charte par défaut, pour l’aperçu
   comme pour les fichiers générés. Un enseignant y met la charte de son

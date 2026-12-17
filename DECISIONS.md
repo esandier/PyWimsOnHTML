@@ -29,6 +29,18 @@ beaucoup de « simplifications » évidentes ont déjà été essayées.
   texte complet coûte une saisie des chiffres un peu plus lente (page « 123 »
   du clavier). Un clavier choisi par l’auteur reste un point ouvert (§ 12).
 
+- **Champs sans cadre, sur fond gris (décembre 2026).** Le cadre de 2 px aux
+  coins arrondis, répété à chaque case d’une matrice entre des crochets aussi
+  épais, pesait plus que les coefficients. Fond gris choisi par l’utilisateur
+  sur une page d’essai, pour les matrices d’abord, puis pour tous les champs,
+  champs `inline=true` compris : leur pointillé d’octobre n’avait plus de
+  raison d’être. Les crochets ont l’épaisseur de ceux des formules, et la
+  saisie n’est plus en italique.
+- **Poignée d’une matrice redimensionnable : la main de PyWims**, préférée à la
+  flèche « ↘ » dans un bouton. Redessinée en SVG : l’image d’origine (2018)
+  n’a pas de licence connue. On la fait glisser, ou on clique pour la prendre
+  puis pour la reposer : sur un pavé tactile, glisser demande un double appui.
+
 ### 2.6 Correction par défaut
 
 - **Pré-remplissage de `ok_answer`.** D’abord écarté (v1.0 : `question_check`
