@@ -24,7 +24,7 @@ STD
 <p><i>Quelle est la forme irréductible de $\dfrac{3}{6}$ ?</i></p>
 {#- Un choix par ligne : [x] pour un bon choix, [ ] pour un mauvais. Le compilateur les mélange à
     chaque tirage ; fixed_last=1 garde le dernier à la fin. -#}
-{% call input_radio('answer', columns=4, fixed_last=1) %}
+{% call input_radio('answer', fixed_last=1) %}
 [x] $\dfrac{1}{2}$
 [ ] $\dfrac{2}{3}$
 [ ] $\dfrac{3}{4}$

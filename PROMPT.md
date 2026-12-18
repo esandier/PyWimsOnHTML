@@ -289,8 +289,7 @@ dit pourquoi.
   différentes : une ligne chacun, la précision après le champ :
   `<p>$\sigma(X) =$ {{ input_value(…) }} (arrondi au dixième)</p>`.
 - **Vrai ou faux** : la phrase à juger, suivie de « : vrai ou faux ? », en
-  italique ; les choix « Vrai » puis « Faux », avec `shuffle=false`, sans
-  `columns`.
+  italique ; les choix « Vrai » puis « Faux », avec `shuffle=false`.
 - **Champ de valeur** : `style='width:5em'`.
 - **Typographie** : apostrophe courbe ’ (jamais ' dans le texte) ; « événement »,
   « écart-type » ; une espace avant « : » (« Réponse (fraction) : ») ; une
@@ -446,11 +445,10 @@ dit pourquoi.
 - Deux choix ne doivent jamais avoir le même texte, pour aucun tirage : avec
   des choix calculés (erreurs types), vérifie qu’ils restent distincts, sinon
   la compilation est refusée.
-- Sans `columns`, les choix ont tous la taille du plus grand, sur autant de
-  colonnes que la largeur le permet.
-  `columns=n` (de 1 à 6) les place sur n colonnes sur grand écran ; réserve-le
-  aux choix courts (nombres, formules brèves). Sur téléphone, les colonnes se
-  réduisent d’elles-mêmes.
+- N’écris pas `columns` : la page aligne les choix d’elle-même, tous de la
+  taille du plus grand, sur autant de colonnes que la largeur le permet (la
+  dernière ligne peut être incomplète). Toutes les questions ont ainsi la même
+  disposition.
 - Aucun choix n’est ajouté automatiquement : pour proposer « Aucune de ces
   réponses », écris-le comme dernier choix, avec `fixed_last=1`, et mets son
   indice dans la solution quand aucun autre choix n’est bon.
@@ -518,13 +516,12 @@ auto-multiple-choice (AMC). Convertis chaque question en un fichier `.pwq` :
 | `\bonne{…}`, `\mauvaise{…}` | `[x] …`, `[ ] …` dans le bloc des choix, dans le même ordre |
 | `\lastchoices` | `fixed_last` : nombre de choix qui le suivent |
 | case « Aucune de ces réponses » ajoutée par l’option `completemulti` | un dernier choix écrit explicitement, avec `fixed_last=1`, juste quand aucun autre ne l’est |
-| `reponseshoriz` | `columns` égal au nombre de choix, si les choix sont courts |
 | `\explain{…}` | le champ `question_solution_explanation` |
 | `\bareme{…}` | `scoring='…'`, recopié tel quel |
 | `\baremeDefautS{…}`, `\baremeDefautM{…}` | recopiés dans le `scoring` de chaque question concernée, sauf si elle a son propre barème |
 | `\FPeval`, macros de calcul, valeurs tirées au hasard | Python dans `question_setup`, avec `random` |
 | identifiant de la question (`{premiers}`) | nom du fichier ; le nom du champ est un identifiant Python, par exemple `answer` |
-| `\AMCnoCompleteMulti`, `\scoring`, mise en page (`\vspace`, `\element`…) | ignorés |
+| `\AMCnoCompleteMulti`, `\scoring`, `reponseshoriz`, mise en page (`\vspace`, `\element`…) | ignorés |
 
 - Transpose le texte de l’énoncé : `\textbf{…}` → `<b>…</b>`, `\emph{…}` et
   `\textit{…}` → `<i>…</i>`, `\og … \fg` → « … », `~` → espace, `\\` →
@@ -595,7 +592,7 @@ primes = [n for n in numbers if isprime(n)]
 % question_statement
 %
 Parmi les nombres suivants, lesquels sont <b>premiers</b> ?
-{% call input_checkbox('answer', columns=5, fixed_last=1, scoring='b=1,m=-0.5,p=0') %}
+{% call input_checkbox('answer', fixed_last=1, scoring='b=1,m=-0.5,p=0') %}
 {% for n in numbers %}
 [{{ 'x' if n in primes else ' ' }}] ${{ n }}$
 {% endfor %}

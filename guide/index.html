@@ -285,7 +285,7 @@
       <summary><code>input_radio</code> et <code>input_checkbox</code> : choix unique, choix multiple</summary>
       <p>Les choix s’écrivent dans l’énoncé, dans un bloc, comme <code>\bonne</code> et <code>\mauvaise</code>
         dans AMC : <code>[x]</code> marque un bon choix, <code>[ ]</code> un mauvais, en début de ligne.</p>
-<pre><code>{% call input_radio('answer', columns=4, fixed_last=1) %}
+<pre><code>{% call input_radio('answer', fixed_last=1) %}
 [x] $\frac{1}{2}$
 [ ] $\frac{2}{3}$
 [ ] Aucune de ces réponses
