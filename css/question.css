@@ -236,6 +236,21 @@ body:not([data-scored]) .pw-help-score {
   font-size: 12pt;
 }
 
+/* Énoncé ou explication écrits en paragraphes <p> : ni marge au-dessus du premier, ni marge sous le
+   dernier. Sinon, le premier commençait 16 px sous le titre de la carte (ou sous le numéro du style
+   compact, qui restait seul sur sa ligne), et le dernier laissait un blanc avant les boutons ou le
+   filet. Les paragraphes remplacent les « <br><br> » des questions (décembre 2026) : entre deux, l’écart
+   est celui du navigateur (1em), le même partout, au lieu d’une ligne vide de plus ou moins de hauteur. */
+.form-statement > :first-child,
+.pw-feedback > :first-child {
+  margin-top: 0;
+}
+
+.form-statement > :last-child,
+.pw-feedback > :last-child {
+  margin-bottom: 0;
+}
+
 /* Image de l’énoncé ou de l’explication (SPECIFICATION.md, § 2.7) : jamais plus large que sa zone,
    pour que la page ne défile pas de côté sur téléphone ; ses proportions sont gardées. */
 .form-statement img,
@@ -1398,17 +1413,6 @@ mjx-container > mjx-assistive-mml {
   width: calc(var(--pw-actions-width, 4.5rem) + 0.5rem);
   height: 1.6em;
   content: "";
-}
-
-/* Un énoncé écrit dans un <p> (le cas d’un texte à trous) commençait 16 px sous le numéro, qui
-   restait seul sur sa ligne ; la marge du bas ajoutait un blanc avant le filet. Le style habituel
-   le cachait : le titre est au-dessus de l’énoncé. */
-[data-style="compact"] .form-statement > :first-child {
-  margin-top: 0;
-}
-
-[data-style="compact"] .form-statement > :last-child {
-  margin-bottom: 0;
 }
 
 /* Choix : à la suite dans le texte, sans cadre, chacun à sa largeur ; ils passent à la ligne quand la

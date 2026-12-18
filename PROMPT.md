@@ -272,6 +272,15 @@ dit pourquoi.
   espaces : `x^{ {{n}} }`, `\frac{ {{a}} }{2}`. Trois accolades de suite
   (`x^{{{n}}}`) sont refusées. Écris les formules TeX avec `$...$`, `$$...$$`,
   `\(...\)` ou `\[...\]`. Le HTML est autorisé, y compris dans une valeur.
+- Sépare les paragraphes de l’énoncé et de l’explication par `<p>…</p>`,
+  jamais par `<br><br>` : l’écart entre deux paragraphes est réglé par la page.
+  Un champ en bloc (matrice `input_matrix` ou `input_vmatrix`, choix
+  `input_radio` ou `input_checkbox`, `variation_table`, tableau HTML) ne va
+  jamais dans un `<p>` : le navigateur fermerait le paragraphe juste avant lui.
+  Mets la ligne qui le contient dans un `<div>` :
+  `<div>$M_{\mathcal B}(f) =$ {{ input_matrix('m', rows=2, cols=2, solution=A) }}</div>`.
+  Un champ en ligne (`input_value`, `input_text`, `input_math`, `input_select`)
+  peut être dans un `<p>`.
 - Dans une formule TeX écrite à la main, la virgule décimale est `{,}` :
   `$0{,}35$`. Une virgule seule est lue comme une ponctuation, suivie d’une
   espace : `$0,35$` s’affiche « 0, 35 ».
