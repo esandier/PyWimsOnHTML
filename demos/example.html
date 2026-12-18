@@ -299,6 +299,18 @@ body:not([data-scored]) .pw-help-score {
 }
 
 
+.form-statement > :is(:first-child, style:first-child + *),
+.form-statement > :is(:first-child, style:first-child + *) > :first-child,
+.pw-feedback > :first-child {
+  margin-top: 0;
+}
+
+.form-statement > :last-child,
+.pw-feedback > :last-child {
+  margin-bottom: 0;
+}
+
+
 .form-statement img,
 .pw-feedback img {
   max-width: 100%;
@@ -1330,15 +1342,6 @@ mjx-container > mjx-assistive-mml {
   width: calc(var(--pw-actions-width, 4.5rem) + 0.5rem);
   height: 1.6em;
   content: "";
-}
-
-
-[data-style="compact"] .form-statement > :first-child {
-  margin-top: 0;
-}
-
-[data-style="compact"] .form-statement > :last-child {
-  margin-bottom: 0;
 }
 
 
