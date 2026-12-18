@@ -142,7 +142,7 @@ window.PyWimsQuestion = (() => {
   class Question {
     // onSuccess est appelé à la première vérification entièrement juste de l’élève, onScoreChange
     // à chaque changement de la note d’une question notée, onFeedback quand un retour s’affiche ou
-    // s’efface (la zone de retour commune du style compact, gérée par la feuille).
+    // s’efface (la zone de retour commune d’une activité, gérée par la feuille).
     // draws : les tirages, lus (et décompressés) par la feuille.
     constructor(section, index, { draws, onSuccess, onScoreChange, onFeedback } = {}) {
       const dataElement = section.querySelector(".pw-question-data");
@@ -179,8 +179,14 @@ window.PyWimsQuestion = (() => {
       // Style compact : la note se place dans la barre d’icônes, juste à gauche de « Nouvel énoncé »
       // (SPECIFICATION.md, § 5.7). Dans sa propre case de la grille, sous les icônes, elle flottait à
       // côté des choix. Sa largeur est réservée (question.css) : son apparition ne déplace aucun bouton.
+      // La première ligne de l’énoncé laisse aux icônes leur largeur (--pw-actions-width, question.css),
+      // mesurée ici : elle dépend de la note et de la police de la charte, que le CSS ne peut pas
+      // additionner. Écarté : une largeur fixe dans le CSS, fausse dès qu’une charte change de police.
       if (compactStyle) {
         this.newDrawButton.before(this.scoreElement);
+        const actions = this.checkButton.parentElement;
+        new ResizeObserver(() => section.style.setProperty(
+          "--pw-actions-width", `${Math.ceil(actions.getBoundingClientRect().width)}px`)).observe(actions);
       }
       // Une question à un seul tirage (sans aléatoire, choix non mélangés) : le bouton remet la
       // question vierge, sous le nom « Recommencer » (SPECIFICATION.md, § 5.2). Il n’est pas masqué,

@@ -81,7 +81,7 @@
     </section>
     <section class="pw-help-score">
       <h3>La note</h3>
-      <p>Une question notée affiche, en bas à droite, la note que votre réponse obtiendrait à l’examen selon
+      <p>Une question notée affiche, en bas à gauche, la note que votre réponse obtiendrait à l’examen selon
         son barème. Elle change à chaque vérification : c’est une indication pour vous entraîner, pas une
         évaluation.</p>
       <ul class="pw-help-score-activity">
@@ -116,11 +116,11 @@
     </div>
     <div class="form-statement" data-role="prompt"></div>
     <div class="pw-status" data-role="status" role="status" aria-live="polite" hidden></div>
-    <!-- Emplacement du retour : colonne de droite sur grand écran, sous l’énoncé sur téléphone. -->
+    <!-- Emplacement du retour : dans une activité sur grand écran, il est déplacé dans la zone commune ; sous l’énoncé sinon. -->
     <div class="pw-q-slot" data-role="slot">
       <div class="feedback pw-feedback" data-role="feedback" aria-live="polite"></div>
     </div>
-    <!-- Note de la question (si elle a un barème), dans le coin inférieur droit de la carte. -->
+    <!-- Note de la question (si elle a un barème), en bas à gauche de la carte, sur la ligne des boutons. -->
     <div class="pw-q-score" data-role="score" aria-live="polite" hidden></div>
   </template>
   <!-- Outils communs (échappement, barème, affichage de l’énoncé rendu), utilisés par les widgets. -->

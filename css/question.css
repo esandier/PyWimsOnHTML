@@ -203,26 +203,19 @@ body:not([data-scored]) .pw-help-score {
   display: none;
 }
 
-/* Note d’une question notée : coin inférieur droit de la carte, dans une marge réservée dès
-   l’affichage (data-scored). Son apparition ne déplace donc rien ; vide, elle reste invisible.
-   La marge est réduite au plus juste : la note (≈ 23 px de haut) empiète sur la marge qui suit le
-   groupe de choix (0.75em), et reste à quelques pixels du dernier choix, sur téléphone comme sur
-   grand écran. Solution écartée : une marge de toute la hauteur de la note (2.4rem), qui laissait
-   environ 60 px vides sous les choix de chaque carte sur téléphone. */
+/* Note d’une question notée (activité seulement) : sur la ligne des boutons, en bas de la carte, à
+   gauche ; vide, elle reste invisible. Écarté (décembre 2026) : le coin inférieur droit de la carte, dans
+   une marge réservée, quand les boutons étaient en haut : ils y sont désormais. Le style compact la
+   place dans la barre d’icônes (question.js). */
 .pw-question {
   position: relative;
 }
 
-/* Sélecteur assez précis pour l’emporter sur les marges de la carte, y compris sur téléphone.
-   data-scored n’est posé que dans une activité notée (sheet.js). */
-.pw-sheet .pw-question[data-scored] {
-  padding-bottom: 1rem;
-}
-
 .pw-q-score {
-  position: absolute;
-  right: 1rem;
-  bottom: 0.35rem;
+  grid-area: actions;
+  align-self: center;
+  justify-self: start;
+  margin-top: 0.4rem;
   padding: 0.15rem 0.65rem;
   border-radius: 999px;
   color: var(--pw-brand-navy);
@@ -407,23 +400,35 @@ body:not([data-scored]) .pw-help-score {
   font-size: clamp(14pt, 2.4vw, 22pt);
 }
 
+/* Page : la colonne des cartes et, sur grand écran, la zone de retour commune (sheet.js), qui prend
+   la place que l’écran laisse à côté des cartes, entre 18 et 30rem (7rem : marges, écart et barre de
+   défilement) ; les cartes gardent leur largeur. Le style compact redéfinit les deux largeurs. */
+[data-sheet="activity"] {
+  --pw-zone-width: clamp(18rem, 100vw - 50rem - 7rem, 30rem);
+}
+
 [data-sheet="activity"] .pw-sheet {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-  max-width: 72rem;
+  grid-template-columns: minmax(0, 50rem) var(--pw-zone-width);
+  justify-content: center;
+  gap: 0.75rem 1.5rem;
   margin: 0 auto;
   padding: 1rem clamp(0.6rem, 2vw, 1.5rem) 2rem;
 }
 
-/* Carte : numéro à gauche ; titre et boutons en haut ; énoncé et retour côte à côte. */
+/* Carte : numéro à gauche ; titre, énoncé, puis une ligne pour la note (à gauche) et les boutons (à
+   droite), qu’on trouve ainsi juste après les champs remplis. Le retour est dans la zone commune.
+   Écarté (décembre 2026) : un retour par carte, dans une colonne de droite de 19rem au plus, où une
+   explication sur trois défilait dans son cadre. */
 [data-sheet="activity"] .pw-question {
   display: grid;
-  grid-template-columns: 2.25rem minmax(0, 1fr) minmax(14rem, 19rem);
+  grid-column: 1;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
   grid-template-areas:
-    "badge head head"
-    "badge question_statement feedback"
-    ". status status";
+    "badge title"
+    "badge question_statement"
+    ". status"
+    ". actions";
   gap: 0.35rem 1rem;
   padding: 0.8rem 1rem;
   border: 1px solid var(--pw-action-border);
@@ -466,13 +471,12 @@ body:not([data-scored]) .pw-help-score {
 }
 
 [data-sheet="activity"] .pw-q-head {
-  display: flex;
-  grid-area: head;
-  min-width: 0;
-  min-height: 2.25rem;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
+  display: contents;
+}
+
+[data-sheet="activity"] .pw-q-title {
+  grid-area: title;
+  align-self: center;
 }
 
 .pw-q-title {
@@ -481,11 +485,12 @@ body:not([data-scored]) .pw-help-score {
   font: 700 1rem var(--pw-heading-font);
 }
 
-/* Dans la carte, la barre d’outils est une simple rangée de boutons, sans bandeau. */
+/* Dans la carte, la barre d’outils est une simple rangée de boutons, sans bandeau, en bas à droite. */
 [data-sheet="activity"] .validation-statement {
-  flex: 0 0 auto;
   flex-wrap: nowrap;
-  margin: 0;
+  grid-area: actions;
+  justify-self: end;
+  margin: 0.4rem 0 0;
   padding: 0;
   border: 0;
   background: none;
@@ -503,22 +508,20 @@ body:not([data-scored]) .pw-help-score {
   grid-area: status;
 }
 
-/* Emplacement du retour réservé en permanence : son affichage ne déplace rien. Le retour y est
-   superposé ; un texte long défile au lieu d’agrandir la carte. */
+/* Grand écran : l’emplacement du retour sous la question ne sert plus. Il reste dans la page, invisible
+   (et non « display: none ») : le retour y est composé par MathJax, qui mesure son conteneur, avant
+   d’être déplacé dans la zone commune. Sa largeur est celle du texte de la zone (marges et filets
+   déduits), sans marge pour le retour : les formules trop larges y sont repérées à la composition
+   (is-wide), à la largeur où elles s’afficheront. */
 [data-sheet="activity"] .pw-q-slot {
-  position: relative;
-  grid-area: feedback;
-  min-height: 5.5rem;
+  position: absolute;
+  width: calc(var(--pw-zone-width) - 2rem - 6px);
+  visibility: hidden;
 }
 
 [data-sheet="activity"] .pw-q-slot > .feedback {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
-  max-height: 100%;
-  overflow: auto;
-  padding: 0.8em;
+  padding: 0;
+  border-left: 0;
 }
 
 /* Un retour invisible ne doit jamais intercepter les touchers destinés aux champs. */
@@ -526,24 +529,35 @@ body:not([data-scored]) .pw-help-score {
   pointer-events: none;
 }
 
-/* Écran étroit : le retour passe sous l’énoncé et la carte s’agrandit en douceur à son apparition
-   (hauteur --fb-h calculée par question.js). */
-@media (max-width: 820px) {
+/* Écran étroit : une seule colonne, plus de zone commune (comme sheet.js, au-delà de 1000 px) ; le
+   retour passe sous la carte, qui s’agrandit en douceur à son apparition (hauteur --fb-h calculée par
+   question.js). */
+@media (max-width: 1000px) {
+  [data-sheet="activity"] .pw-sheet {
+    grid-template-columns: minmax(0, 50rem);
+  }
+
+  .pw-feedback-zone {
+    display: none;
+  }
+
   [data-sheet="activity"] .pw-question {
-    grid-template-columns: 2.25rem minmax(0, 1fr);
-    grid-template-areas: "badge head" "badge question_statement" ". status" ". feedback";
+    grid-template-areas: "badge title" "badge question_statement" ". status" ". actions" ". feedback";
   }
 
   [data-sheet="activity"] .pw-q-slot {
+    position: relative;
+    width: auto;
     height: var(--fb-h, 0px);
-    min-height: 0;
     overflow: hidden;
+    visibility: visible;
+    grid-area: feedback;
     transition: height 0.35s ease;
   }
 
   [data-sheet="activity"] .pw-q-slot > .feedback {
-    position: static;
-    max-height: none;
+    padding: 0.8em;
+    border-left: 4px solid currentColor;
   }
 }
 
@@ -1192,10 +1206,11 @@ mjx-container > mjx-assistive-mml {
     animation: feedbackFadeIn 1s linear forwards;
   }
 
-  @keyframes feedbackFadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
-  }
+}
+
+@keyframes feedbackFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 /* Style compact d’une activité, « feuille de TD » (SPECIFICATION.md, § 5.7) : mêmes éléments, présentés
@@ -1234,25 +1249,33 @@ mjx-container > mjx-assistive-mml {
 }
 
 /* Page : une colonne de texte de la largeur d’une page A4 ; sur grand écran, la zone de retour commune
-   occupe la marge droite. */
+   occupe la marge droite. La zone prend la place que l’écran laisse à côté du texte, entre 18 et 30rem
+   (7rem : marges de la page, écart et barre de défilement), et le texte garde sa largeur. À 18rem fixes,
+   elle tronquait une explication sur quatre (Probas-Stats L2, décembre 2026) et laissait des marges vides
+   sur grand écran. Écarté : « minmax(18rem, 30rem) », que la grille élargit aux dépens du texte. */
+[data-style="compact"] {
+  --pw-zone-width: clamp(18rem, 100vw - 46rem - 7rem, 30rem);
+}
+
 [data-style="compact"] .pw-sheet {
-  grid-template-columns: minmax(0, 46rem) 18rem;
+  grid-template-columns: minmax(0, 46rem) var(--pw-zone-width);
   justify-content: center;
   gap: 0 2.5rem;
   max-width: none;
   padding: 0.75rem 1.25rem 4rem;
 }
 
-/* Question : numéro, énoncé et icônes, sans carte ; un filet fin la sépare de la suivante. */
+/* Question : numéro, énoncé et icônes, sans carte ; un filet fin la sépare de la suivante. Les icônes
+   sont posées dans la case de l’énoncé, en haut à droite ; l’énoncé leur laisse la place sur sa première
+   ligne (.form-statement::before) et reprend toute la largeur dessous. Écarté : une colonne pour les
+   icônes, vide sur toute la hauteur de la question sous leur seule ligne. */
 [data-style="compact"] .pw-question {
   grid-column: 1;
-  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
-  grid-template-rows: auto 1fr;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
   grid-template-areas:
-    "badge question_statement actions"
-    "badge question_statement ."
-    ". status status"
-    ". feedback feedback";
+    "badge question_statement"
+    ". status"
+    ". feedback";
   gap: 0 0.75rem;
   padding: 1rem 0 1.1rem;
   border: 0;
@@ -1260,10 +1283,6 @@ mjx-container > mjx-assistive-mml {
   border-radius: 0;
   background: none;
   scroll-margin-top: 4.5rem;
-}
-
-[data-style="compact"] .pw-sheet .pw-question[data-scored] {
-  padding-bottom: 1.1rem;
 }
 
 [data-style="compact"] .pw-question:last-of-type {
@@ -1316,10 +1335,14 @@ mjx-container > mjx-assistive-mml {
 
 /* Boutons : trois petites icônes grises, sans libellé ni bandeau ; « Vérifier » prend la couleur de
    la charte quand il est actif. */
+/* Dans la case de l’énoncé, au-dessus de lui (z-index) : l’énoncé vient après dans le document et
+   recevrait sinon les clics. */
 [data-style="compact"] .validation-statement {
   flex-wrap: nowrap;
-  grid-area: actions;
+  grid-area: question_statement;
+  z-index: 1;
   align-self: start;
+  justify-self: end;
   gap: 0;
   margin: 0;
   padding: 0;
@@ -1364,6 +1387,17 @@ mjx-container > mjx-assistive-mml {
 
 [data-style="compact"] .form-statement {
   min-height: 0;
+}
+
+/* Place des icônes au bout de la première ligne : un flottant vide de leur largeur (--pw-actions-width,
+   mesurée par question.js, car la note la change) et de la hauteur d’une ligne, que le texte contourne.
+   Un élément qui crée son propre contexte de mise en page (tableau, grille) se resserre à côté de lui
+   ou passe dessous. */
+[data-style="compact"] .form-statement::before {
+  float: right;
+  width: calc(var(--pw-actions-width, 4.5rem) + 0.5rem);
+  height: 1.6em;
+  content: "";
 }
 
 /* Un énoncé écrit dans un <p> (le cas d’un texte à trous) commençait 16 px sous le numéro, qui
@@ -1414,20 +1448,32 @@ mjx-container > mjx-assistive-mml {
   animation: none;
 }
 
-/* Zone de retour commune, créée par sheet.js dans la marge droite : elle reste visible au défilement,
-   sous l’en-tête. Le retour de la question y est déplacé ; sa couleur donne celle de la zone. */
+/* Zone de retour commune d’une activité, créée par sheet.js dans la marge droite : elle reste visible au
+   défilement, sous l’en-tête (--pw-top-height, mesurée par sheet.js). Le retour de la question y est
+   déplacé ; sa couleur donne celle de la zone. Style habituel : une carte, comme les questions. */
 .pw-feedback-zone {
   position: sticky;
-  top: calc(2.75rem + 3px + 1rem);
+  top: calc(var(--pw-top-height, 3.5rem) + 1rem);
   grid-column: 2;
   align-self: start;
-  max-height: calc(100vh - 2.75rem - 3px - 2rem);
-  margin-top: 1rem;
+  max-height: calc(100vh - var(--pw-top-height, 3.5rem) - 2rem);
   overflow: auto;
-  padding: 0.7rem 0.9rem;
-  border-left: 3px solid var(--pw-action-border);
-  background: var(--pw-action-background);
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--pw-action-border);
+  border-left: 5px solid var(--pw-action-border);
+  border-radius: 10px;
+  background: #fff;
   transition: opacity 0.3s;
+}
+
+/* Style compact : un filet et un fond léger, sans carte. */
+[data-style="compact"] .pw-feedback-zone {
+  margin-top: 1rem;
+  padding: 0.7rem 0.9rem;
+  border: 0;
+  border-left: 3px solid var(--pw-action-border);
+  border-radius: 0;
+  background: var(--pw-action-background);
 }
 
 .pw-feedback-zone:has(.is-correct) {
@@ -1443,6 +1489,13 @@ mjx-container > mjx-assistive-mml {
 .pw-feedback-zone:has(.is-explanation) {
   border-left-color: var(--pw-brand-navy);
   background: color-mix(in srgb, var(--pw-brand-navy) 6%, #fff);
+}
+
+/* Style habituel : le retour apparaît dans la zone en fondu. L’agrandissement depuis le centre
+   (growIn), fait pour un retour dans sa carte, partait du milieu de la zone. Le compact n’a pas
+   d’animation d’apparition. */
+body:not([data-style="compact"]) .pw-feedback-zone .pw-feedback.is-visible {
+  animation: feedbackFadeIn 0.4s linear forwards;
 }
 
 /* Retour d’une question sortie de l’écran : grisé, sans être effacé. */
@@ -1482,12 +1535,19 @@ mjx-container > mjx-assistive-mml {
 
 /* Grand écran : l’emplacement du retour sous la question ne sert plus. Il reste dans la page, invisible
    (et non « display: none ») : le retour y est composé par MathJax, qui mesure son conteneur, avant
-   d’être déplacé dans la zone. */
+   d’être déplacé dans la zone.
+   Sa largeur est celle du texte de la zone (marges et filet déduits), sans marge pour le retour : les
+   formules trop larges y sont repérées à la composition (is-wide), à la largeur où elles s’afficheront. */
 @media (min-width: 1001px) {
   [data-style="compact"] .pw-q-slot {
     position: absolute;
-    width: 18rem;
+    width: calc(var(--pw-zone-width) - 1.8rem - 3px);
     visibility: hidden;
+  }
+
+  [data-style="compact"] .pw-q-slot > .feedback {
+    padding: 0;
+    border-left: 0;
   }
 }
 
@@ -1500,13 +1560,17 @@ mjx-container > mjx-assistive-mml {
     padding: 0.5rem 0.9rem 4rem;
   }
 
-  [data-style="compact"] .pw-feedback-zone {
-    display: none;
+  /* Ici, les icônes ont leur ligne : l’énoncé n’a pas à leur laisser de place. */
+  [data-style="compact"] .form-statement::before {
+    content: none;
+  }
+
+  [data-style="compact"] .validation-statement {
+    grid-area: actions;
   }
 
   [data-style="compact"] .pw-question {
     grid-template-columns: 2.4rem minmax(0, 1fr) auto;
-    grid-template-rows: auto auto;
     grid-template-areas:
       ". . actions"
       "badge question_statement question_statement"

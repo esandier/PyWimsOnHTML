@@ -1055,10 +1055,14 @@ importé de `pywims` (`from pywims import *`) n’est pas un masque.
 
 ### 5.4 Mise en page et stabilité
 
-- Boutons : barre d’outils discrète avec icônes, dans la ligne du titre de la
-  question ; icônes seules sur téléphone.
-- Retour : colonne de droite sur grand écran ; sous l’énoncé sur écran étroit
-  (≤ 820 px), avec un agrandissement animé de la carte.
+- Boutons : barre d’outils discrète avec icônes, sur une ligne à elle, en bas
+  à droite de la carte d’une activité, juste après les champs ; icônes seules
+  sur téléphone. Une question seule garde la barre sous l’énoncé.
+- Retour d’une activité sur grand écran (> 1000 px) : la zone commune de la
+  marge droite, comme dans le style compact (§ 5.7), présentée comme une
+  carte ; le retour y apparaît en fondu. Elle prend la place que l’écran
+  laisse à côté des cartes, entre 18 et 30 rem. Sur écran étroit, le retour
+  est sous l’énoncé, avec un agrandissement animé de la carte.
 - Rien ne bouge quand on clique sur un bouton : les boutons gardent leur place
   (un bouton absent reste invisible), le libellé principal réserve la largeur
   de « Corriger ma réponse », et les animations n’utilisent que des
@@ -1112,7 +1116,8 @@ charte (couleurs, polices, logo).
   la marge du haut du premier élément et celle du bas du dernier sont
   retirées.
 - **Boutons** : les trois icônes, sans libellé, en petit et en gris, au bout de
-  la première ligne de l’énoncé ; une infobulle donne leur nom. « Vérifier »
+  la première ligne de l’énoncé, qui reprend toute la largeur dessous ; une
+  infobulle donne leur nom. « Vérifier »
   prend la couleur de la charte quand il est actif. La note de la question
   (§ 10.5) est dans la barre d’icônes, juste à gauche de « Nouvel énoncé » ;
   sa largeur est réservée, et son apparition ne déplace aucun bouton. Sur
@@ -1123,7 +1128,8 @@ charte (couleurs, polices, logo).
   fond léger du choix. Sur écran tactile, chaque choix garde 44 px de haut.
 - **Champs** : traits fins (1 px).
 - **Retour sur grand écran (> 1000 px)** : une zone commune dans la marge
-  droite, qui reste visible au défilement. Elle affiche le dernier retour ou la
+  droite (entre 18 et 30 rem, selon la place que l’écran laisse à côté du
+  texte), qui reste visible au défilement. Elle affiche le dernier retour ou la
   dernière explication, sous « Question 3 », qu’on peut cliquer pour revenir à
   la question. Le verdict des champs reste sur la question. Quand sa question
   sort de l’écran, la zone est grisée, sans être effacée ; un retour effacé
@@ -1442,11 +1448,10 @@ directive absente d’un barème donné prend la valeur indiquée :
   compilation.
 - Un barème n’est admis que si le champ à choix est le seul champ de la
   question.
-- Chaque vérification affiche une nouvelle note dans le coin inférieur droit
-  de la question, par exemple « Note : 2,5 / 7 ». C’est une indication pour
-  l’entraînement, pas une évaluation. Sa place est réservée dès l’affichage
-  (son apparition ne déplace rien), mais au plus juste : elle empiète sur la
-  marge qui suit le groupe de choix, sans toucher au dernier choix.
+- Chaque vérification affiche une nouvelle note en bas à gauche de la
+  question, sur la ligne des boutons, par exemple « Note : 2,5 / 7 ». C’est
+  une indication pour l’entraînement, pas une évaluation. Son apparition ne
+  déplace rien.
 - La note est réservée à une activité dont **toutes** les questions ont un
   barème, un « examen blanc » de QCM. Si une question au moins n’en a pas,
   aucune question n’affiche de note, l’activité n’a pas de note indicative

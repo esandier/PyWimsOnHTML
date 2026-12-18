@@ -186,20 +186,22 @@
     return JSON.parse(await new Response(stream).text());
   }
 
-  const compactStyle = !singleQuestion && document.body.dataset.style === "compact";
+  // Zone de retour commune, dans la marge droite, dans les deux styles d’une activité (SPECIFICATION.md,
+  // § 5.7) : une question seule garde son retour sous l’énoncé.
+  const sharedZone = !singleQuestion;
   const wideScreen = matchMedia("(min-width: 1001px)");
   const sections = [...document.querySelectorAll(".pw-question")];
   let zone = null;
   let zoneEmpty = null;
   let zoneQuestion = null;
   let lastFeedbackQuestion = null;
-  const zoneWatch = compactStyle && new IntersectionObserver(entries => {
+  const zoneWatch = sharedZone && new IntersectionObserver(entries => {
     for (const entry of entries) {
       if (entry.target === zoneQuestion?.section) zone.classList.toggle("is-stale", !entry.isIntersecting);
     }
   });
 
-  if (compactStyle) {
+  if (sharedZone) {
     zone = document.createElement("aside");
     zone.className = "pw-feedback-zone";
     zone.setAttribute("aria-label", "Commentaires et solutions");
@@ -211,6 +213,11 @@
     zoneEmpty.textContent = "Les commentaires et les solutions s’affichent ici.";
     zone.append(zoneEmpty);
     document.querySelector(".pw-sheet").prepend(zone);
+    // La zone reste collée sous l’en-tête, dont la hauteur dépend de la charte et du style : elle est
+    // mesurée ici (--pw-top-height), au lieu d’être recopiée de chaque charte dans question.css.
+    const top = document.querySelector(".pw-top");
+    new ResizeObserver(() => document.body.style.setProperty(
+      "--pw-top-height", `${Math.ceil(top.getBoundingClientRect().height)}px`)).observe(top);
   }
 
   // Ramène dans sa question le retour affiché par la zone, qui redevient vide.
@@ -250,7 +257,7 @@
 
   // Passage d’un écran étroit à un grand écran (fenêtre élargie, rotation) : le dernier retour encore
   // affiché passe dans la zone, ou en revient.
-  if (compactStyle) {
+  if (sharedZone) {
     wideScreen.addEventListener("change", () => {
       if (!wideScreen.matches) {
         releaseZone();
@@ -285,7 +292,7 @@
         saveProgress(questions);
       },
       onScoreChange: singleQuestion ? null : () => updateScoreTotal(questions),
-      onFeedback: compactStyle ? onFeedback : null
+      onFeedback: sharedZone ? onFeedback : null
     })
   );
   // La note est réservée à une activité dont toutes les questions ont un barème, un « examen blanc »
