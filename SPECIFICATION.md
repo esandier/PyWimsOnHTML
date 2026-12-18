@@ -297,9 +297,9 @@ derivative = diff(function, x)
 %
 % question_statement
 %
-Soit la fonction polynomiale $f(x) = {{ function }}$.
-Donnez sa dérivée $f'(x)$ :
-{{ input_math('student_derivative', solution=derivative) }}
+<p>Soit la fonction polynomiale $f(x) = {{ function }}$.</p>
+<p><i>Quelle est sa dérivée ?</i></p>
+<p>Réponse : $f'(x) =$ {{ input_math('student_derivative', solution=derivative) }}</p>
 %
 % question_solution_explanation
 %

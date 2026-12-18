@@ -32,11 +32,10 @@ first_coefficient = product[0, 0]
 %
 % question_statement
 %
-Calculez le produit des matrices suivantes :
-$$ A = {{ A }},\quad B = {{ B }}.$$
-Entrez le résultat ci-dessous :
-<div style="text-align:center">
-  $AB = $
+<p>On considère les matrices
+$$A = {{ A }},\quad B = {{ B }}.$$</p>
+<p><i>Que vaut le produit $AB$ ?</i></p>
+<div>Réponse : $AB =$
   {{ input_vmatrix('matrix', max_rows=5, max_cols=5, input_style='width:2em', solution=product) }}
 </div>
 %

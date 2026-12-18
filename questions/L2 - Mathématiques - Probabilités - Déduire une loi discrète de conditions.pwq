@@ -1,7 +1,7 @@
 %
 % question_title
 %
-Loi discrète : déduire la loi de données sur des évènements
+Loi discrète : déduire la loi de données sur des événements
 %
 % question_keywords
 %
@@ -54,14 +54,14 @@ law = list(zip(values, probabilities))
   .loi-tableau { border-collapse: collapse; margin: 0.6em 0; }
   .loi-tableau th, .loi-tableau td { border: 1px solid #c8ccd1; padding: 0.25em 0.3em; text-align: center; }
 </style>
-Soit $X$ une variable aléatoire sur $(\Omega, \mathbb{P})$ telle que $X(\Omega) = \{ {{ values|join(", ") }} \}$.
-Déterminez la loi de $X$ et son espérance, sachant que
+<p>Soit $X$ une variable aléatoire sur $(\Omega, \mathbb{P})$ telle que $X(\Omega) = \{ {{ values|join(", ") }} \}$,
+et telle que
 $$\mathbb{P}({{ low }}) = {{ (p1 + p2)|frac }}, \quad  \mathbb{P}({{ high }}) = {{ p4|frac }}, \quad
 {%- if r == 1 %} \mathbb{P}({{ first }}) = \mathbb{P}(X = {{ v2 }})
 {%- else %} \mathbb{P}(X = {{ v2 }}) = {{ r }}\,\mathbb{P}({{ first }})
-{%- endif %}.$$
-Saisissez vos réponses sous forme de fractions.
-<h4>Loi de $X$ </h4>
+{%- endif %}.$$</p>
+<p><i>Quelles sont la loi de $X$ et son espérance ?</i></p>
+<p>Réponses (fractions) :</p>
 <div class="loi-defile">
 <table class="loi-tableau">
 <tr><th>$k$</th><td>${{v1}}$</td><td>${{v2}}$</td><td>${{v3}}$</td><td>${{v4}}$</td></tr>
@@ -72,8 +72,7 @@ Saisissez vos réponses sous forme de fractions.
 <td>{{ input_value('law_4', solution=answer_4, form='fraction', style='width:3em') }}</td></tr>
 </table>
 </div>
-<h4>Espérance de X</h4>
-$\mathbb{E}(X) =$ {{ input_value('mean', solution=expectation, form='fraction') }}
+<p>$\mathbb{E}(X) =$ {{ input_value('mean', solution=expectation, form='fraction', style='width:5em') }}</p>
 %
 % question_solution_explanation
 %

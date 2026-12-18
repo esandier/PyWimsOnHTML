@@ -21,17 +21,17 @@ STD
 %
 % question_statement
 %
-Quelle est la forme irréductible de $\frac{3}{6}$ ?
+<p><i>Quelle est la forme irréductible de $\dfrac{3}{6}$ ?</i></p>
 {#- Un choix par ligne : [x] pour un bon choix, [ ] pour un mauvais. Le compilateur les mélange à
     chaque tirage ; fixed_last=1 garde le dernier à la fin. -#}
 {% call input_radio('answer', columns=4, fixed_last=1) %}
-[x] $\frac{1}{2}$
-[ ] $\frac{2}{3}$
-[ ] $\frac{3}{4}$
+[x] $\dfrac{1}{2}$
+[ ] $\dfrac{2}{3}$
+[ ] $\dfrac{3}{4}$
 [ ] Aucune de ces réponses
 {% endcall %}
 %
 % question_solution_explanation
 %
-On divise le numérateur et le dénominateur par $3$ : $\frac{3}{6}=\frac{1}{2}$.
+On divise le numérateur et le dénominateur par $3$ : $\dfrac{3}{6}=\dfrac{1}{2}$.
 %

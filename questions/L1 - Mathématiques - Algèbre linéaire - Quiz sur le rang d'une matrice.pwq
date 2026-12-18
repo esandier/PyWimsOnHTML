@@ -18,7 +18,7 @@ from pywims import mcq
 
 questions_pool = [
     {
-        "statement": "Soit $A$ une matrice carrée d'ordre $n$ inversible. Quel est son rang ?",
+        "statement": "Soit $A$ une matrice carrée d’ordre $n$ inversible. Quel est son rang ?",
         "correct": "$n$",
         "wrong": ["$0$", "$n-1$", "Dépend de $n$"]
     },
@@ -34,8 +34,8 @@ questions_pool = [
     },
     {
         "statement": "Soit $A$ une matrice de format $m \\times n$. Le rang de $A$ est égal à la dimension de quel espace vectoriel ?",
-        "correct": "L'espace image",
-        "wrong": ["L'espace nul (noyau)", "L'espace total de départ", "L'espace total d'arrivée"]
+        "correct": "L’espace image",
+        "wrong": ["L’espace nul (noyau)", "L’espace total de départ", "L’espace total d’arrivée"]
     },
     {
         "statement": "Si une matrice $A$ est de taille $4 \\times 4$ et de rang 2, quelle est la dimension de son noyau (théorème du rang) ?",
@@ -43,14 +43,14 @@ questions_pool = [
         "wrong": ["4", "0", "1"]
     },
     {
-        "statement": "Quel est le rang d'une matrice nulle de format $m \\times n$ ?",
+        "statement": "Quel est le rang d’une matrice nulle de format $m \\times n$ ?",
         "correct": "$0$",
-        "wrong": ["$1$", "$m \\times n$", "Il n'est pas défini"]
+        "wrong": ["$1$", "$m \\times n$", "Il n’est pas défini"]
     },
     {
         "statement": "Soit $A$ une matrice. Que peut-on dire du rang de $A$ et de celui de sa transposée $A^T$ ?",
         "correct": "Le rang de $A^T$ est égal à celui de $A$",
-        "wrong": ["Le rang de $A^T$ est le double de celui de $A$", "Le rang de $A^T$ est inférieur à celui de $A$", "Ils n'ont aucun lien général"]
+        "wrong": ["Le rang de $A^T$ est le double de celui de $A$", "Le rang de $A^T$ est inférieur à celui de $A$", "Ils n’ont aucun lien général"]
     },
     {
         "statement": "Soit $A$ et $B$ deux matrices carrées de même taille. Quelle inégalité concernant le rang du produit $AB$ est toujours vraie ?",
@@ -58,7 +58,7 @@ questions_pool = [
         "wrong": ["$\\text{rang}(AB) = \\text{rang}(A) \\times \\text{rang}(B)$", "$\\text{rang}(AB) \\ge \\text{rang}(A) + \\text{rang}(B)$", "$\\text{rang}(AB) = \\text{rang}(A) + \\text{rang}(B)$"]
     },
     {
-        "statement": "Si on ajoute à une ligne d'une matrice une combinaison linéaire des autres lignes, comment change son rang ?",
+        "statement": "Si on ajoute à une ligne d’une matrice une combinaison linéaire des autres lignes, comment change son rang ?",
         "correct": "Il reste inchangé",
         "wrong": ["Il est multiplié par deux", "Il est réduit de 1", "Il devient nul"]
     },
@@ -68,7 +68,7 @@ questions_pool = [
         "wrong": ["$0$", "$2$", "$3$"]
     },
     {
-        "statement": "Soit $f$ un endomorphisme d'un espace vectoriel de dimension $n$. Si $f$ est injectif, quel est le rang de sa matrice associée ?",
+        "statement": "Soit $f$ un endomorphisme d’un espace vectoriel de dimension $n$. Si $f$ est injectif, quel est le rang de sa matrice associée ?",
         "correct": "$n$",
         "wrong": ["$0$", "$n/2$", "$n-1$"]
     },
@@ -78,19 +78,19 @@ questions_pool = [
         "wrong": ["Il est égal à 0", "Il est modifié selon le déterminant de $P$", "Il est maximal"]
     },
     {
-        "statement": "Quel est le rang de la matrice identité d'ordre $n$ ?",
+        "statement": "Quel est le rang de la matrice identité d’ordre $n$ ?",
         "correct": "$n$",
         "wrong": ["$0$", "$1$", "$n-1$"]
     },
     {
         "statement": "Soit $A$ une matrice de format $m \\times n$. Si le rang de $A$ est égal à $n$ (avec $m \\ge n$), que peut-on dire des colonnes de $A$ ?",
         "correct": "Elles forment une famille libre",
-        "wrong": ["Elles forment une famille liée", "Elles forment une base de l'espace d'arrivée", "Elles sont toutes nulles"]
+        "wrong": ["Elles forment une famille liée", "Elles forment une base de l’espace d’arrivée", "Elles sont toutes nulles"]
     },
     {
-        "statement": "Dans un espace vectoriel de dimension finie, le théorème du rang relie le rang d'une application linéaire à la dimension de quel autre sous-espace ?",
+        "statement": "Dans un espace vectoriel de dimension finie, le théorème du rang relie le rang d’une application linéaire à la dimension de quel autre sous-espace ?",
         "correct": "Du noyau",
-        "wrong": ["De l'espace d'arrivée tout entier", "De l'espace orthogonal", "De l'espace des coefficients"]
+        "wrong": ["De l’espace d’arrivée tout entier", "De l’espace orthogonal", "De l’espace des coefficients"]
     }
 ]
 
@@ -99,10 +99,10 @@ choices, solution = mcq(q["correct"], q["wrong"])
 %
 % question_statement
 %
-{{ q.statement }}
+<p><i>{{ q.statement }}</i></p>
 {{ input_radio('answer', choices=choices, solution=solution) }}
 %
 % question_solution_explanation
 %
-Ce quiz teste les propriétés fondamentales et théoriques du rang d'une matrice en algèbre linéaire.
+Ce quiz teste les propriétés fondamentales et théoriques du rang d’une matrice en algèbre linéaire.
 %

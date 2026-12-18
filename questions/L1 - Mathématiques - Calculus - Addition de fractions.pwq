@@ -31,10 +31,8 @@ numerator_sum = n_common + p_common
 %
 % question_statement
 %
-Additionnez ces fractions et donnez le résultat sous forme d’une fraction
-irréductible :
-<br>
-$\displaystyle \frac{ {{n}} }{ {{m}} } + \frac{ {{p}} }{ {{q}} } =$ {{ input_text('result', solution=total, style='width:5em') }}
+<p><i>Que vaut cette somme ?</i></p>
+<p>Réponse (fraction irréductible) : $\dfrac{ {{n}} }{ {{m}} } + \dfrac{ {{p}} }{ {{q}} } =$ {{ input_text('result', solution=total, style='width:5em') }}</p>
 %
 % question_solution_explanation
 %

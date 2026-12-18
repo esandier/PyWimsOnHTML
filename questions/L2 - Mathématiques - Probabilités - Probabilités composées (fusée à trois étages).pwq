@@ -131,21 +131,21 @@ elif formula_answer not in (None, first):
 <div class="fusee">
 <p>Une fusée a trois étages, qui s’allument l’un après l’autre ; un étage ne peut s’allumer que si les
 précédents ont fonctionné, et la fusée est mise en orbite si les trois ont fonctionné. On note $E_i$
-l’événement « l’étage $i$ s'est allumé ». La <i>fiabilité</i> d’un étage est la probabilité qu’il s'allume,
+l’événement « l’étage $i$ s’est allumé ». La <i>fiabilité</i> d’un étage est la probabilité qu’il s’allume,
 sachant que les étages précédents se sont allumés.</p>
 <p>
 {%- if case == "orbit" -%}
 Le premier étage s’allume avec la probabilité ${{ p1|dec }}$ ; le deuxième a une fiabilité de ${{ p2|dec }}$
-et le troisième de ${{ p3|dec }}$.<br>
-<i>Quelle est la probabilité que la fusée soit mise en orbite ?</i>
+et le troisième de ${{ p3|dec }}$.</p>
+<p><i>Quelle est la probabilité que la fusée soit mise en orbite ?</i>
 {%- elif case == "requirement" -%}
 Le premier étage s’allume avec la probabilité ${{ p1|dec }}$, et le deuxième a une fiabilité de ${{ p2|dec }}$.
-L’agence spatiale exige que la mise en orbite réussisse dans {{ goal * 100 }} % des lancements.<br>
-<i>On cherche à déterminer la fiabilité qu'il faut exiger du troisième étage.</i>
+L’agence spatiale exige que la mise en orbite réussisse dans {{ goal * 100 }} % des lancements.</p>
+<p><i>On cherche à déterminer la fiabilité qu’il faut exiger du troisième étage.</i>
 {%- else -%}
 Sur les lancements passés, le premier étage s’est allumé dans {{ p1 * 100 }} % des cas, et les deux premiers
-étages se sont allumés dans {{ both * 100 }} % des cas.<br>
-<i>On cherche à déterminer la fiabilité du deuxième étage.</i>
+étages se sont allumés dans {{ both * 100 }} % des cas.</p>
+<p><i>On cherche à déterminer la fiabilité du deuxième étage.</i>
 {%- endif %}</p>
 <h4>Quelle probabilité cherche-t-on ?</h4>
 {{ input_radio('asked_answer', choices=asked_choices, solution=first) }}
@@ -154,15 +154,15 @@ Sur les lancements passés, le premier étage s’est allumé dans {{ p1 * 100 }
 {{ input_radio('formula_answer', choices=formula_choices, solution=first) }}
 </div>
 <div class="etape-3">
-<h4>Calculez-la (fraction, ou valeur arrondie au centième).</h4>
-{{ input_value('value_answer', solution=solution, tolerance=0.005) }}
+<h4>Que vaut cette probabilité ?</h4>
+<p>Réponse (fraction, ou arrondie au centième) : {{ input_value('value_answer', solution=solution, tolerance=0.005, style='width:5em') }}</p>
 </div>
 </div>
 %
 % question_solution_explanation
 %
 {% if case == "orbit" -%}
-<b>1.</b> La mise en orbite, c’est que les trois étages s'allument : ${{PE123}}$. Les fiabilités données
+<b>1.</b> La mise en orbite, c’est que les trois étages s’allument : ${{PE123}}$. Les fiabilités données
 sont des probabilités conditionnelles : ${{PE2_1}}$ et ${{PE3_12}}$.
 <br><b>2.</b> Formule des probabilités composées : ${{PE123}} = {{PE1}}\,{{PE2_1}}\,{{PE3_12}}$. Elle vaut
 sans hypothèse d’indépendance ; ici les étages ne sont justement pas indépendants, puisqu’un étage ne peut
@@ -179,7 +179,7 @@ où seul le dernier facteur est inconnu. On l’isole : ${{PE3_12}} = \dfrac{ {{
 <b>1.</b> Par définition, la fiabilité du deuxième étage est ${{PE2_1}}$ ; les statistiques donnent ${{PE1}}$
 et ${{PE12}}$.
 <br><b>2.</b> C’est la définition de la probabilité conditionnelle : ${{PE2_1}} = \dfrac{ {{PE12}} }{ {{PE1}} }$.
-Parmi les lancements où le premier étage a fonctionné, on compte la part de ceux où le deuxième s'est allumé.
+Parmi les lancements où le premier étage a fonctionné, on compte la part de ceux où le deuxième s’est allumé.
 <br><b>3.</b> ${{PE2_1}} = \dfrac{ {{ both|dec }} }{ {{ p1|dec }} } \approx {{ solution|dec(2) }}$.
 {%- endif %}
 %

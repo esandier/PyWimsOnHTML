@@ -32,10 +32,9 @@ terms = [(term, diff(term, x)) for term in sorted(Add.make_args(function), key=l
 %
 % question_statement
 %
-Soit la fonction polynomiale
-$f(x) = {{ function}}$.
-Donnez sa dérivée :<br><br>
-$f'(x) =$ {{ input_math('answer', solution=derivative) }}
+<p>Soit la fonction polynomiale $f(x) = {{ function }}$.</p>
+<p><i>Quelle est sa dérivée ?</i></p>
+<p>Réponse : $f'(x) =$ {{ input_math('answer', solution=derivative) }}
 %
 % question_solution_explanation
 %

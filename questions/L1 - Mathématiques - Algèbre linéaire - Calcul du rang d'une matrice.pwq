@@ -1,7 +1,7 @@
 %
 % question_title
 %
-Rang : calculer le rang d'une matrice
+Rang : calculer le rang d’une matrice
 %
 % question_keywords
 %
@@ -37,10 +37,10 @@ result = matrix.rank()
 %
 % question_statement
 %
-Soit $A$ la matrice $3 \times 3$ définie par :
-$$A = {{ matrix }} $$
-<i>Quel est le rang de la matrice $A$ </i>? <br><br> Réponse : 
-{{ input_value('answer', solution=result, form='integer', style="width:2em") }}
+<p>Soit $A$ la matrice $3 \times 3$ définie par :
+$$A = {{ matrix }}$$</p>
+<p><i>Quel est le rang de la matrice $A$ ?</i></p>
+<p>Réponse (nombre entier) : {{ input_value('answer', solution=result, form='integer', style='width:5em') }}</p>
 %
 % question_solution_explanation
 %
