@@ -8,7 +8,9 @@ nom de fichier et cours »), sans bloc Markdown ni commentaire.
 
 - Le titre commence par la notion, puis dit ce qu’on fait, et la situation
   entre parenthèses quand elle aide : « Loi normale : pourcentage au-delà d’un
-  seuil (tailles) », « Dérivée : produit ou quotient ».
+  seuil (tailles) », « Dérivée : produit ou quotient ». Il est écrit en mots,
+  sans formule ni notation : « Densité : exprimer la fonction de répartition »,
+  et non « Densité : exprimer P(X < x) ».
 - Fais précéder chaque question, même seule, d’une ligne qui donne son nom de
   fichier : `=== niveau - discipline - cours - descriptif.pwq ===`, par exemple
   `=== L2 - Mathématiques - Probabilités - Écart-type d'une somme (flacons).pwq ===`
@@ -272,6 +274,35 @@ dit pourquoi.
   espaces : `x^{ {{n}} }`, `\frac{ {{a}} }{2}`. Trois accolades de suite
   (`x^{{{n}}}`) sont refusées. Écris les formules TeX avec `$...$`, `$$...$$`,
   `\(...\)` ou `\[...\]`. Le HTML est autorisé, y compris dans une valeur.
+- **La question posée** : après le contexte, dans un paragraphe à elle, en
+  italique : `<p><i>Quelle est la probabilité que $X>2$ ?</i></p>`. Pose une
+  question (« Que vaut $\mathbb{E}(X)$ ? », « Quelle est la matrice de $f$ ? »)
+  plutôt qu’un ordre (« Déterminez… », « Calculez… ») ; l’impératif est réservé
+  aux consignes de saisie (« Choisissez la réponse la plus précise »). Dans une
+  question à étapes, la question de chaque étape est un `<h4>`.
+- **L’étiquette du champ** dit la précision attendue :
+  `<p>Réponse (arrondie au centième) : {{ input_value(…) }}</p>`, ou, quand la
+  grandeur a un nom, `<p>Réponse (valeur exacte) : $\lambda =$ {{ input_value(…) }}</p>`.
+  Précisions : « valeur exacte », « fraction », « nombre entier », « arrondie au
+  centième » (au dixième, au millième, à l’unité), et leurs combinaisons :
+  « fraction, ou arrondie au centième ». Plusieurs champs de précisions
+  différentes : une ligne chacun, la précision après le champ :
+  `<p>$\sigma(X) =$ {{ input_value(…) }} (arrondi au dixième)</p>`.
+- **Vrai ou faux** : la phrase à juger, suivie de « : vrai ou faux ? », en
+  italique ; les choix « Vrai » puis « Faux », avec `shuffle=false`, sans
+  `columns`.
+- **Champ de valeur** : `style='width:5em'`.
+- **Typographie** : apostrophe courbe ’ (jamais ' dans le texte) ; « événement »,
+  « écart-type » ; une espace avant « : » (« Réponse (fraction) : ») ; une
+  minuscule après « : », sauf pour un nom propre.
+- **Fraction de données dans le texte** : en taille normale, `\dfrac{3}{8}`, ou
+  `$\displaystyle f(t)={{ c|frac }}\,t^2$` avec le filtre `frac` ; `\frac` en
+  ligne l’écrit en tout petit. Une valeur courte peut s’écrire `$1/4$`.
+- **Nombres** : en texte, un nombre qui compte des objets ou une durée de la
+  phrase, et un pourcentage (« 8 particules », « pendant 45 secondes »,
+  « 60 % des chats ») ; en formule, une probabilité, un paramètre, une moyenne,
+  une mesure (« la probabilité $0{,}8$ », « en moyenne $2$ désintégrations »,
+  « dépasse $190$ cm »).
 - Sépare les paragraphes de l’énoncé et de l’explication par `<p>…</p>`,
   jamais par `<br><br>` : l’écart entre deux paragraphes est réglé par la page.
   Un champ en bloc (matrice `input_matrix` ou `input_vmatrix`, choix
@@ -605,8 +636,8 @@ result = gcd(x, y)
 %
 % question_statement
 %
-Quel est le plus grand diviseur commun de ${{x}}$ et ${{y}}$ ?
-{{ input_value('answer', solution=result, style='width:5em') }}
+<p><i>Quel est le plus grand diviseur commun de ${{x}}$ et ${{y}}$ ?</i></p>
+<p>Réponse (nombre entier) : {{ input_value('answer', solution=result, style='width:5em') }}</p>
 %
 % question_solution_explanation
 %

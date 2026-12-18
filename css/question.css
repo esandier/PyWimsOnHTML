@@ -240,8 +240,11 @@ body:not([data-scored]) .pw-help-score {
    dernier. Sinon, le premier commençait 16 px sous le titre de la carte (ou sous le numéro du style
    compact, qui restait seul sur sa ligne), et le dernier laissait un blanc avant les boutons ou le
    filet. Les paragraphes remplacent les « <br><br> » des questions (décembre 2026) : entre deux, l’écart
-   est celui du navigateur (1em), le même partout, au lieu d’une ligne vide de plus ou moins de hauteur. */
-.form-statement > :first-child,
+   est celui du navigateur (1em), le même partout, au lieu d’une ligne vide de plus ou moins de hauteur.
+   Une question à étapes commence par son <style>, puis un <div> qui contient le premier paragraphe : la
+   règle vaut aussi pour l’élément qui suit le <style>, et pour le premier enfant de ce premier élément. */
+.form-statement > :is(:first-child, style:first-child + *),
+.form-statement > :is(:first-child, style:first-child + *) > :first-child,
 .pw-feedback > :first-child {
   margin-top: 0;
 }
